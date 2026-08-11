@@ -11,7 +11,7 @@ A bilingual (Arabic/English) Saudi tourism guide covering 8 destinations, built 
 - **Places**: real, verified descriptions, opening hours, and Google Maps links for every landmark, with photo galleries and auto-advancing carousels. Places that sit physically inside another (e.g. Nassif House inside Historic Jeddah) are nested as drill-down "highlights" rather than flat entries.
 - **Dining, Hotels, Gyms**: curated local and international restaurants, real hotels, and real gyms per city, each with ratings and Google Maps links.
 - **Famous Mosques** (Madinah only): a dedicated section for Madinah's most notable mosques beyond the Prophet's Mosque.
-- **No hallucinated facts**: every hour, name, and link was verified through live research rather than generated from memory. Where an exact detail (like precise hours) couldn't be confirmed, the copy says so honestly instead of inventing specifics.
+
 
 ## Running it
 
