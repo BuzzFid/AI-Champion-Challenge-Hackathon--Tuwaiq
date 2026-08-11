@@ -35,9 +35,3 @@ photos/               — photos for each destination, one subfolder per place
   ALULA/
 ```
 
-## Tech
-
-- React 18 + ReactDOM (UMD builds via CDN)
-- Babel Standalone for in-browser JSX transformation (`<script type="text/babel">`)
-- Plain CSS (custom properties for per-city theming), no framework
-- No backend, no build tooling, no package manager required
