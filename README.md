@@ -18,7 +18,7 @@ A bilingual (Arabic/English) Saudi tourism guide covering 8 destinations, built 
 This is a single HTML file — no install, no build:
 
 1. Open `saudi-tourism.html` directly in a browser (double-click it, or use a local static server if your browser blocks local file access to the `photos/` folder).
-2. That's it. React, ReactDOM, and Babel are all loaded from CDN and the JSX is transformed in-browser at load time.
+
 
 ## Project structure
 
