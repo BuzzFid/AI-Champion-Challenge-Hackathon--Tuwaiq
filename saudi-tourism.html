@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>دليلك السياحي الذكي</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<style>html,body{margin:0}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useRef, useEffect } = React;
+
+/* ============================ نصوص الواجهة (ثنائي اللغة) ============================ */
+const UI = {
+  ar: {
+    brand: "دليلك السياحي الذكي",
+    ht1: "اكتشف", htEm: "السعودية", ht2: "بحقائق موثّقة",
+    subtitle: "دليل محلي ثنائي اللغة لمواقع التراث السعودية — يجيب عن أسئلتك بحقائق موثّقة مستندة إلى بحثٍ حيّ، دون تاريخٍ مُختلق.",
+    explore: "استكشف",
+    footer: "نموذج أولي · هاكثون الذكاء الاصطناعي · مسار الدليل المحلي (٣أ)",
+    allCities: "كل الوجهات",
+    tPlaces: "الأماكن", tFood: "المطاعم", tHotels: "فنادق", tGyms: "أندية رياضية", tMosques: "المساجد المشهورة",
+    local: "محلية وأصيلة", intl: "عالمية وعصرية",
+    openMaps: "افتح في خرائط جوجل",
+    bookNow: "احجز الآن",
+    note: "التوصيات إرشادية.",
+    noData: "لا توجد بيانات حاليًا لهذه الوجهة.",
+  },
+  en: {
+    brand: "Your Smart Travel Guide",
+    ht1: "Discover", htEm: "Saudi Arabia", ht2: "with verified facts",
+    subtitle: "A bilingual local guide to Saudi heritage sites — answering your questions with verified, search-grounded facts, never invented history.",
+    explore: "Explore",
+    footer: "Prototype · AI Hackathon · Local Guide track (3A)",
+    allCities: "All destinations",
+    tPlaces: "Places", tFood: "Dining", tHotels: "Hotels", tGyms: "Gyms", tMosques: "Famous Mosques",
+    local: "Local & authentic", intl: "International & modern",
+    openMaps: "Open in Google Maps",
+    bookNow: "Book now",
+    note: "Recommendations are indicative.",
+    noData: "No listings yet for this destination.",
+  },
+};
+
+/* ============================ بيانات الوجهات ============================ */
+const CITIES = [
+  {
+    id: "jeddah",
+    name: { ar: "جِدّة", en: "Jeddah" },
+    tagline: { ar: "عروس البحر الأحمر", en: "Bride of the Red Sea" },
+    intro: { ar: "بوابة الحرمين وواجهة المملكة على البحر الأحمر، بحاراتٍ تاريخية وواجهة بحرية نابضة.", en: "Gateway to the holy cities and the Kingdom's Red Sea front, with historic quarters and a lively waterfront." },
+    theme: { hero1: "#0E6E6E", hero2: "#0A4A57", bg: "#FAF5EC", surface: "#FFFFFF", surface2: "#F2ECE0", text: "#122E2C", muted: "#5C6E6B", accent: "#0E6E6E", accentSoft: "#E7896B", line: "#E4DCCD" },
+    places: [
+      { name: { ar: "جدة التاريخية (البلد)", en: "Historic Jeddah (Al-Balad)" }, tag: { ar: "تراث عالمي", en: "UNESCO" }, desc: { ar: "حي تاريخي مدرج باليونسكو ببيوت الروشان الخشبية.", en: "UNESCO-listed old town with wooden Rawashin houses." },
+        info: { ar: "أُدرج البلد في قائمة التراث العالمي لليونسكو عام ٢٠١٤ باسم \"جدة التاريخية، بوابة مكة\". يجمع طراز عمارته بين تقاليد البناء المرجاني الساحلي على البحر الأحمر وتأثيرات حرفية وصلت عبر طرق التجارة، وأبرزها بيوت الروشان الخشبية المزخرفة. أزقة البلد وأسواقها تتحول ليلًا إلى وجهة نابضة بالحياة بين المقاهي والمحال التراثية.", en: "Al-Balad was inscribed on the UNESCO World Heritage list in 2014 as \"Historic Jeddah, the Gate to Mecca\". Its architecture blends Red Sea coral-stone building traditions with craft influences carried along trade routes, most visibly in the ornate wooden Rawashin balconies. The alleys and souks come alive at night with cafes and heritage shops." },
+        hours: { ar: "الأزقة مفتوحة على مدار الساعة؛ المحال والأسواق عادة من الصباح حتى المساء", en: "Streets open 24/7; shops & souks typically morning to evening" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Historic+Jeddah+Al-Balad",
+        image: "photos/JEDDAH/Historic Jeddah (Al-Balad)/2224384.jpg",
+        gallery: [
+          "photos/JEDDAH/Historic Jeddah (Al-Balad)/35edb48ce12a-61956.jpg",
+          "photos/JEDDAH/Historic Jeddah (Al-Balad)/720f83f0-0779-4574-b599-7e83129ac868.webp",
+          "photos/JEDDAH/Historic Jeddah (Al-Balad)/938981-2067976769.jpeg",
+          "photos/JEDDAH/Historic Jeddah (Al-Balad)/albalad-final_crop-760x570.webp",
+          "photos/JEDDAH/Historic Jeddah (Al-Balad)/eaae15183379-61954.jpg",
+          "photos/JEDDAH/Historic Jeddah (Al-Balad)/البلد-جدة.webp",
+        ],
+        highlights: [
+          { name: { ar: "بيت نصيف", en: "Nassif House" }, tag: { ar: "تراث", en: "Heritage" }, desc: { ar: "بيت تاريخي شهير في قلب البلد.", en: "A famous historic house in Al-Balad." },
+            info: { ar: "بُني بيت نصيف عام ١٨٨١، واستضاف الملك عبدالعزيز عند دخوله جدة، ويشتهر بشجرة الجميز الضخمة المزروعة بجانب درجه الحلزوني الداخلي الذي كان يُستخدم لصعود الدواب. تحوّل إلى متحف ومركز ثقافي منذ عام ٢٠٠٩ والدخول مجاني.", en: "Built in 1881, Nassif House hosted King Abdulaziz upon his entry into Jeddah, and is known for the huge ficus tree beside its internal spiral ramp, once used by pack animals to reach the upper floors. It has served as a museum and cultural center since 2009, with free admission." },
+            hours: { ar: "يوميًا ٩ص–١ظ و٤–٨م (مغلق الجمعة)", en: "Daily 9 AM–1 PM & 4–8 PM (closed Fridays)" },
+            mapsUrl: "https://www.google.com/maps/search/?api=1&query=Nassif+House+Museum+Jeddah",
+            image: "photos/JEDDAH/Historic Jeddah (Al-Balad)/Nassif House/beit-nassif_crop-760x570.webp" },
+        ] },
+      { name: { ar: "الكورنيش", en: "Corniche" }, tag: { ar: "بحر", en: "Sea" }, desc: { ar: "واجهة بحرية للمشي والغروب على البحر الأحمر.", en: "A waterfront for walks and Red Sea sunsets." },
+        info: { ar: "يمتد كورنيش جدة نحو ٣٠ كم على ساحل البحر الأحمر، ويضم مسارات للمشي والدراجات، وحدائق ومظلات، وأكثر من ٥٠٠ عمل نحتي وتمثال في الهواء الطلق، إضافة إلى نافورة الملك فهد الشهيرة ومطاعم مطلة على البحر.", en: "The Jeddah Corniche stretches roughly 30 km along the Red Sea coast, with walking and cycling paths, gardens and pavilions, more than 500 outdoor sculptures, and famous landmarks like King Fahd's Fountain plus seafront restaurants." },
+        hours: { ar: "مفتوح على مدار اليوم؛ الشواطئ العامة تُغلق عادة الساعة ٦ مساءً", en: "Open all day; public beaches typically close around 6 PM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jeddah+Corniche",
+        image: "photos/JEDDAH/Corniche/2687265.jpg",
+        gallery: ["photos/JEDDAH/Corniche/644e530a268ac.avif", "photos/JEDDAH/Corniche/download.webp"] },
+      { name: { ar: "نافورة الملك فهد", en: "King Fahd Fountain" }, tag: { ar: "معلم", en: "Landmark" }, desc: { ar: "أطول نافورة بحرية في العالم.", en: "The world's tallest fountain." },
+        info: { ar: "تقذف النافورة عمود ماء يتجاوز ٢٦٠ مترًا، ما يجعلها أطول نافورة في العالم، وتُضاء ليلًا بأضواء كاشفة قوية تُظهرها من مسافات بعيدة على طول الكورنيش. تتوقف أحيانًا للصيانة الدورية أو عند هبوب رياح جنوبية قد تدفع الرذاذ نحو المباني القريبة.", en: "The fountain shoots a column of water over 260 meters high, making it the world's tallest, and is lit at night by powerful spotlights visible far along the Corniche. It occasionally pauses for routine maintenance or when southerly winds risk blowing spray toward nearby buildings." },
+        hours: { ar: "تعمل يوميًا مساءً تقريبًا من ٦ حتى منتصف الليل (باستثناء الصيانة أو الرياح الجنوبية)", en: "Operates daily roughly 6 PM–midnight (except during maintenance or southerly winds)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=King+Fahd%27s+Fountain+Jeddah",
+        image: "photos/JEDDAH/King Fahd Fountain/jeddah-fountain.jpg",
+        gallery: ["photos/JEDDAH/King Fahd Fountain/نافورة-جدة-عن-قرب.webp"] },
+      { name: { ar: "نادي جدة لليخوت", en: "Jeddah Yacht Club" }, tag: { ar: "بحر", en: "Sea" }, desc: { ar: "مرسى يخوت وأجواء بحرية راقية على الواجهة.", en: "A marina with upscale waterfront views and yachts." },
+        info: { ar: "يقع النادي على واجهة جدة البحرية بجانب حلبة سباقات فورمولا ١، ويضم مرسى يخوت خاصًا ومطاعم مثل Le Vesuvio وCrustacean. تمنح العضوية أولوية استئجار اليخوت ومواقع رسو مميزة في أجواء خاصة وهادئة.", en: "The club sits on Jeddah's waterfront next to the Formula 1 track, with a private marina and restaurants such as Le Vesuvio and Crustacean. Membership gives priority yacht chartering and preferred berthing in a private, upscale setting." },
+        hours: { ar: "يوميًا من ١٠ص حتى ١٠م", en: "Daily 10 AM – 10 PM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jeddah+Yacht+Club+and+Marina",
+        bookingUrl: "https://www.jeddahyc.com/membership",
+        image: "photos/JEDDAH/Jeddah Yacht Club/2033895.jpg",
+        gallery: ["photos/JEDDAH/Jeddah Yacht Club/2da79b54ac6ca.jpg", "photos/JEDDAH/Jeddah Yacht Club/da23e56d-9e8b-4c89-a967-785d169dd298.webp"] },
+      { name: { ar: "فقيه أكواريوم", en: "Fakieh Aquarium" }, tag: { ar: "عائلي", en: "Family" }, desc: { ar: "أول أكواريوم بالسعودية، بعروض للحياة البحرية والدلافين.", en: "Saudi Arabia's first aquarium, with marine life and dolphin shows." },
+        info: { ar: "يضم أكثر من ٢٠٠ نوع من الأحياء البحرية كأسماك القرش والراي اللساع وحصان البحر، مع عروض يومية للدلافين وأسود البحر ومطعم بطابع ميامي. يقع على طريق الكورنيش مقابل الشلال ثيم بارك.", en: "Home to 200+ marine species including sharks, stingrays, and seahorses, with daily dolphin and sea lion shows plus a Miami Beach–style restaurant. It sits on Corniche Road opposite Al Shallal Theme Park." },
+        hours: { ar: "يوميًا ١٠ص–١١م، الجمعة من ١:٣٠ظ، السبت من ١ظ", en: "Daily 10 AM–11 PM; Friday from 1:30 PM, Saturday from 1 PM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Fakieh+Aquarium+Jeddah",
+        bookingUrl: "https://fakiehaquarium.com/en/plan-visit",
+        image: "photos/JEDDAH/Fakieh Aquarium/FDqIh1WWQAAmxDg.jpg",
+        gallery: ["photos/JEDDAH/Fakieh Aquarium/images.jpg", "photos/JEDDAH/Fakieh Aquarium/jeddah-explore-fakieh-aquarium.jpg"] },
+      { name: { ar: "رد سي مول", en: "Red Sea Mall" }, tag: { ar: "تسوق", en: "Shopping" }, desc: { ar: "من أبرز وجهات التسوق والترفيه في جدة.", en: "One of Jeddah's leading shopping and entertainment destinations." },
+        info: { ar: "يقع في شمال جدة على طريق الملك عبدالعزيز، ويضم أكثر من ١٠٠ محل بينها هايبرماركت ومنطقة ألعاب للأطفال ومطاعم متنوعة، مع ١٨ مدخلًا وأكثر من ٤٠٠٠ موقف سيارات.", en: "Located in northern Jeddah on King Abdulaziz Road, with over 100 stores including a hypermarket, kids' play area, and a wide food court — 18 entrances and more than 4,000 parking spaces." },
+        hours: { ar: "الأحد–الخميس ١٠ص–١ص، الجمعة ١ظ–١ص (قد تختلف بالمواسم)", en: "Sun–Thu 10 AM–1 AM, Fri 1 PM–1 AM (hours vary on holidays)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Red+Sea+Mall+Jeddah",
+        image: "photos/JEDDAH/Red Sea Mall/RedSeaMall.jpg",
+        gallery: ["photos/JEDDAH/Red Sea Mall/redsea-mall-new_crop-760x570.webp"] },
+      { name: { ar: "متحف عبد الرؤوف خليل", en: "Abdul Raouf Khalil Museum" }, tag: { ar: "ثقافة", en: "Culture" }, desc: { ar: "متحف خاص يضم مقتنيات تراثية وفنية سعودية نادرة.", en: "A private museum of rare Saudi heritage and art collections." },
+        info: { ar: "يُعرف أيضًا بـ\"مدينة الطيبات العالمية\"، ويضم أكثر من ٣٠٠ غرفة موزعة على ١٢ مبنى تروي ٢٥٠٠ عام من تاريخ المنطقة عبر بيوت التراث السعودي والإسلامي والعالمي. يُنصح بتخصيص ساعتين على الأقل للزيارة، ويُفضّل الحجز قبل ٤٨ ساعة.", en: "Also known as Al Tayebat International City, it spans 300+ rooms across 12 buildings tracing 2,500 years of the region's history through Saudi, Islamic, and international heritage houses. Visitors should budget at least two hours, and booking 48 hours ahead is recommended." },
+        hours: { ar: "٩ص–١٢م، و٥–٩م", en: "9 AM–12 PM & 5–9 PM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Abdul+Raouf+Khalil+Museum+Jeddah",
+        bookingUrl: "tel:+966563866984", bookingLabel: { ar: "اتصل للحجز", en: "Call to reserve" },
+        image: "photos/JEDDAH/Abdul Raouf Khalil Museum/988363_5479202204.jpg" },
+      { name: { ar: "كورنيش أبحر", en: "Obhur Corniche" }, tag: { ar: "بحر", en: "Sea" }, desc: { ar: "واجهة بحرية شمالية شهيرة بالرياضات المائية والمطاعم.", en: "A northern waterfront known for water sports and dining." },
+        info: { ar: "يمتد الكورنيش الشمالي من فقيه أكواريوم مرورًا بمسجد الرحمة (المسجد العائم) وصولًا لخليج أبحر، ويشتهر بالتزلج على الماء والباراسيلينج والغوص بين الشعاب وحطام السفن، إلى جانب مسارات للمشي وجلسات عائلية على الواجهة.", en: "The North Corniche runs from Fakieh Aquarium past the floating Al Rahmah Mosque to Obhur Bay, known for jet skiing, parasailing, and reef and wreck diving, alongside walking paths and family picnic spots along the water." },
+        hours: { ar: "مفتوح على مدار اليوم؛ يشيع زيارته عصرًا ومساءً", en: "Open all day; most popular in the afternoon and evening" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Obhur+Corniche+Jeddah",
+        image: "photos/JEDDAH/Obhur Corniche/obhur-corniche-new_crop-760x570.webp",
+        gallery: ["photos/JEDDAH/Obhur Corniche/obhur-corniche_crop-760x570.webp"] },
+    ],
+    food: [
+      { name: { ar: "مطعم السدة", en: "Al-Saddah Restaurant" }, kind: "local", desc: { ar: "من أشهر المطاعم السعودية للمندي والمدفون واللحم البلدي الحجازي.", en: "Famous Saudi restaurant for authentic Mandi, Madghout, and traditional lamb." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Al+Saddah+Restaurant+Jeddah" },
+      { name: { ar: "مطعم الرومانسية", en: "Al-Romansiah Restaurant" }, kind: "local", desc: { ar: "وجهة رائدة للكبسة السعودية والمندي والأطباق التراثية الأصيلة.", en: "Leading Saudi dining spot famous for Kabsa, Mandi, and traditional feasts." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Al+Romansiah+Restaurant+Jeddah" },
+      { name: { ar: "مطعم أبو زيد", en: "Abu Zaid Restaurant" }, kind: "local", desc: { ar: "علامة حجازية تاريخية شهيرة بالمعصوب والمطبق والفول الحجازي.", en: "Historic Hijazi chain famous for traditional Masoub, Mutabbaq, and Foul." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Abu+Zaid+Restaurant+Jeddah" },
+      { name: { ar: "مطعم الخيام", en: "Al-Khayam Restaurant" }, kind: "intl", desc: { ar: "مطعم فاخر يقدم المأكولات الفارسية الأصيلة داخل فندق هيلتون جدة.", en: "Upscale Persian (Iranian) fine dining restaurant inside Hilton Jeddah." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Al+Khayam+Restaurant+Hilton+Jeddah" },
+      { name: { ar: "مطعم توينا للمأكولات البحرية", en: "Twina Seafood Restaurant" }, kind: "local", desc: { ar: "تجربة بحرية حجازية فاخرة تُقدم أفضل أسماك البحر الأحمر الطازجة.", en: "Premier Red Sea seafood experience offering fresh local fish in traditional style." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Twina+Seafood+Restaurant+Jeddah" },
+      { name: { ar: "مطعم كورو", en: "Kuuru Restaurant" }, kind: "intl", desc: { ar: "مطعم نيكي حائز على جوائز يقدم مزيجًا ساحرًا بين المطبخ الياباني والبيروفي.", en: "Award-winning Nikkei restaurant blending Japanese and Peruvian culinary traditions." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=Kuuru+Restaurant+Jeddah" },
+      { name: { ar: "مطعم ميازو", en: "MYAZŪ Jeddah" }, kind: "intl", desc: { ar: "وجهة يابانية عصرية فاخرة لأطباق السوشي والروباتا المبتكرة.", en: "Contemporary luxury Japanese dining destination offering sushi and robata dishes." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=MYAZU+Jeddah" },
+      { name: { ar: "سان كارلو تشيكيتي", en: "San Carlo Cicchetti" }, kind: "intl", desc: { ar: "مطعم إيطالي راقٍ على طريق التحلية يقدم أطباقًا فينيسية صغيرة ومميزة.", en: "Stylish Italian restaurant on Tahlia Street serving authentic Venetian small plates." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=San+Carlo+Cicchetti+Jeddah" },
+    ],
+    hotels: [
+      { name: { ar: "فندق روزوود جدة", en: "Rosewood Jeddah" }, desc: { ar: "فندق فاخر ٥ نجوم على واجهة البحر الأحمر بحمام سباحة مذهل على السطح.", en: "A luxury 5-star waterfront hotel on the Red Sea with a stunning rooftop pool." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Rosewood+Jeddah" },
+      { name: { ar: "والدورف أستوريا جدة - قصر الشرق", en: "Waldorf Astoria Jeddah - Qasr Al Sharq" }, desc: { ar: "قصر إيطالي فاخر على الكورنيش بأجنحة ملكية وإطلالات ساحرة على البحر.", en: "An Italianate luxury palace hotel on the Corniche with lavish royal suites." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Waldorf+Astoria+Jeddah+Qasr+Al+Sharq" },
+      { name: { ar: "فندق ريتز كارلتون جدة", en: "The Ritz-Carlton, Jeddah" }, desc: { ar: "معلم فندقي مجيد يطل مباشرة على البحر الأحمر ونافورة الملك فهد.", en: "A majestic seafront luxury landmark overlooking the Red Sea and King Fahd Fountain." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=The+Ritz+Carlton+Jeddah" },
+      { name: { ar: "بارك حياة جدة - النادي والمنتجع الصحي", en: "Park Hyatt Jeddah - Marina, Club and Spa" }, desc: { ar: "منتجع فاخر متكامل في حي الشاطئ بمرسى يخوت خاص وحدائق غناء.", en: "Integrated luxury resort on the waterfront featuring a private marina and tranquil gardens." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Park+Hyatt+Jeddah" },
+      { name: { ar: "فندق شانغريلا جدة", en: "Shangri-La Jeddah" }, desc: { ar: "برج فندقي حديث وفاخر على الكورنيش الشمالي بأجواء ضيافة آسيوية رفيعة.", en: "Modern luxury hotel tower on North Corniche blending refined Asian hospitality with sea views." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=Shangri+La+Jeddah" },
+      { name: { ar: "فندق ذا فينيو جدة الكورنيش", en: "The Venue Jeddah Corniche" }, desc: { ar: "فندق عصري ٥ نجوم يقع في قلب الكورنيش بإطلالات بانورامية على البحر.", en: "Contemporary 5-star hotel situated in the heart of Corniche with panoramic sea views." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=The+Venue+Jeddah+Corniche" },
+      { name: { ar: "فندق إنتركونتيننتال جدة", en: "InterContinental Jeddah" }, desc: { ar: "أحد أعرق الفنادق الفاخرة على الكورنيش بالقرب من المركز التجاري والميناء.", en: "Classic luxury hotel on the Corniche offering direct views of King Fahd Fountain." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=InterContinental+Jeddah" },
+      { name: { ar: "فندق أسيلا، لوكسري كولكشن جدة", en: "Assila, a Luxury Collection Hotel, Jeddah" }, desc: { ar: "فندق وأجنحة فارهة في شارع التحلية تضم أكثر من ٢٠٠٠ قطعة فنية سعودية.", en: "Sophisticated luxury hotel on Tahlia Street featuring curated Saudi art collections." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Assila+Hotel+Jeddah" },
+      { name: { ar: "فندق راديسون بلو، كورنيش جدة", en: "Radisson Blu Hotel, Jeddah Corniche" }, desc: { ar: "فندق عصري وأنيق بالقرب من رد سي مول وحلبة فورمولا ١.", en: "Modern stylish hotel located close to Red Sea Mall and Jeddah F1 Circuit." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Radisson+Blu+Hotel+Jeddah+Corniche" },
+      { name: { ar: "فندق شدا الشاطئ", en: "SHADA Hotel Ash Shati" }, desc: { ar: "فندق بوتيك سعودي مستوحى من التراث والثقافة المحلية بتصميم مبتكر.", en: "Vibrant Saudi boutique hotel inspired by local Southern heritage and modern art." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=SHADA+Hotel+Ash+Shati+Jeddah" },
+    ],
+    gyms: [
+      {
+        name: { ar: "فيتنس تايم لاديز", en: "Fitness Time Ladies" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "فرع نسائي متكامل يضم أحدث الأجهزة الرياضية ومسابح وحصص لياقة بدنية خاصة.", en: "Dedicated ladies gym branch featuring modern equipment, pools, and fitness classes." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Ladies+Jeddah"
+      },
+      {
+        name: { ar: "جولدز جيم نسائي", en: "Gold's Gym Ladies" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "صالة رياضية نسائية فاخرة توفر أجهزة لياقة بدنية متطورة وحصص تدريب جماعي.", en: "Exclusive women's fitness center with top strength equipment and group classes." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Gold%27s+Gym+Ladies+Jeddah"
+      },
+      {
+        name: { ar: "فيتنس تايم برو", en: "Fitness Time Pro" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "أكبر صالة رياضية مخصصة للرجال في جدة بأحدث أجهزة حديد ومسابح وسونا.", en: "Jeddah's premier men's sports club with advanced weights, pools, and sauna." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Pro+Jeddah"
+      },
+      {
+        name: { ar: "جولدز جيم جدة", en: "Gold's Gym Jeddah" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "فرع رجالي من سلسلة جولدز جيم العالمية بأجهزة حديد وكارديو متكاملة، بعدة مواقع في جدة.", en: "A men's branch of the global Gold's Gym chain with full strength and cardio equipment, with several locations across Jeddah." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Gold%27s+Gym+Jeddah"
+      },
+      {
+        name: { ar: "أرينا للياقة والتطوير", en: "Arena Fitness Innovation" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "مركز لياقة نخبوي للرجال متخصص في الفنون القتالية كروس فيت واللياقة الوظيفية.", en: "Elite men's fitness & martial arts facility specializing in cross-training and MMA." },
+        rating: 4.6,
+        mapsUrl: "https://www.google.com/maps?q=Arena+Fitness+Innovation+Jeddah"
+      }
+    ],
+  },
+  {
+    id: "riyadh",
+    name: { ar: "الرِّياض", en: "Riyadh" },
+    tagline: { ar: "قلب المملكة النابض", en: "The Kingdom's beating heart" },
+    intro: { ar: "العاصمة حيث تلتقي الجذور النجدية بأبراج حديثة وفعاليات لا تتوقف.", en: "The capital where Najdi roots meet modern towers and nonstop events." },
+    theme: { hero1: "#8C3A24", hero2: "#3A2317", bg: "#F7F0E6", surface: "#FFFFFF", surface2: "#F0E7D8", text: "#2A1C12", muted: "#6E5B49", accent: "#A6472E", accentSoft: "#C9973F", line: "#E6DAC7" },
+    places: [
+      { name: { ar: "المتحف الوطني", en: "National Museum" }, tag: { ar: "ثقافة", en: "Culture" }, desc: { ar: "رحلة عبر تاريخ الجزيرة العربية.", en: "A journey through Arabian history." },
+        info: { ar: "يشكّل جزءًا من مركز الملك عبدالعزيز التاريخي، ويعرض عبر ٨ قاعات رحلة زمنية من نشأة الكون وحتى تأسيس المملكة، بمقتنيات أثرية تعود للعصر الحجري ونماذج تفاعلية لمبانٍ تاريخية من جدة وغيرها.", en: "Part of the King Abdulaziz Historical Center, it takes visitors through 8 galleries spanning from the origins of the universe to the Kingdom's founding, with Stone Age artifacts and interactive replicas of historic buildings from Jeddah and elsewhere." },
+        hours: { ar: "الإثنين–السبت ٩ص–٧م، الخميس حتى ١٠م، الجمعة ٢–١٠م (مغلق الأحد)", en: "Mon–Sat 9 AM–7 PM, Thursday until 10 PM, Friday 2–10 PM (closed Sundays)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=National+Museum+Riyadh",
+        bookingUrl: "https://engage.moc.gov.sa/national_museum/book-your-tickets/", bookingLabel: { ar: "احجز تذكرة (مجانية)", en: "Book a (free) ticket" },
+        image: "photos/RIYADH/National Museum/national-museum.jpg",
+        gallery: ["photos/RIYADH/National Museum/the-national-museum-out_crop-760x570.webp", "photos/RIYADH/National Museum/images.jpg"] },
+      { name: { ar: "بوليفارد رياض سيتي", en: "Riyadh City Boulevard" }, tag: { ar: "ترفيه", en: "Entertainment" }, desc: { ar: "وجهة موسم الرياض للفعاليات.", en: "Riyadh Season's events hub." },
+        info: { ar: "تمتد المنطقة على أكثر من ١٦٠ ألف متر مربع في حي حطين شمال الرياض، وتضم ٩ مناطق مواضيعية بينها ملعب غولف، ١٢ ملعب تنس، حلبة تزلج على الجليد، ومنطقة ألعاب إلكترونية للأطفال، إضافة إلى سينما موفي بأكبر شاشة 4DX في العالم من حيث السعة. الدخول مجاني وتُدفع تذاكر منفصلة للأنشطة.", en: "Spanning over 160,000 sqm in Riyadh's Hittin district, it has 9 themed zones including a golf course, 12 tennis courts, an ice rink, and a kids' electronic games area, plus Muvi Cinemas with the world's largest-capacity 4DX screen. Entry is free; individual attractions are ticketed separately." },
+        hours: { ar: "يوميًا ٤م–٢ص", en: "Daily 4 PM–2 AM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Boulevard+Riyadh+City",
+        image: "photos/RIYADH/Riyadh City Boulevard/Boulevard-City.webp",
+        gallery: ["photos/RIYADH/Riyadh City Boulevard/blvd-city-in-riyadh_crop-760x570.webp"] },
+      { name: { ar: "حافة العالم", en: "Edge of the World" }, tag: { ar: "مغامرة", en: "Adventure" }, desc: { ar: "منحدرات صخرية مهيبة شمال غرب المدينة.", en: "Dramatic cliff escarpments northwest of the city." },
+        info: { ar: "يُعرف محليًا بجبل فِهيقان، وهو جزء من جبال طويق الممتدة أكثر من ١٠٠٠ كم من نجران جنوبًا حتى القصيم شمالًا. يقع على بعد ١٢٠ كم غرب الرياض (رحلة ١.٥–٢ ساعة)، وتشكّلت منحدراته التي يبلغ ارتفاعها نحو ٣٠٠ متر من حركة الصفيحة العربية التكتونية. مقصد مفضّل لهواة التخييم ومشاهدة الغروب وتسلّق الصخور.", en: "Locally known as Jebel Fihrayn, part of the Tuwaiq escarpment stretching over 1,000 km from Najran to Qassim. It's 120 km west of Riyadh (a 1.5–2 hour drive), with ~300-meter cliffs shaped by the tectonic movement of the Arabian Plate. Popular for camping, sunset views, and rock scrambling." },
+        hours: { ar: "يُفضّل الوصول قبل الغروب؛ لا يوجد إغلاق رسمي لكن يُنصح بتجنّب الليل لصعوبة الطريق", en: "Best reached before sunset; no official closing time, but night visits aren't advised due to the rough access road" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Edge+of+the+World+Riyadh",
+        image: "photos/RIYADH/Edge of the World/edge-of-the-world.jpg",
+        gallery: ["photos/RIYADH/Edge of the World/edge-of-the-world--.jpg"] },
+      { name: { ar: "برج المملكة", en: "Kingdom Centre" }, tag: { ar: "معلم", en: "Landmark" }, desc: { ar: "إطلالة بانورامية من الجسر المعلّق.", en: "Panoramic views from the Sky Bridge." },
+        info: { ar: "يبلغ ارتفاعه ٣٠٢ مترًا، ويتميز بفتحة مثلثة أعلى البرج تحمل جسر السماء الزجاجي المعلّق على ارتفاع ٣٠٠ متر تقريبًا، حيث يمكن للزوار الاستمتاع بإطلالة ٣٦٠ درجة على الرياض. يضم البرج أيضًا مركز تسوق وفنادق ومكاتب.", en: "Standing 302 meters tall, its signature triangular arch at the top holds the glass Sky Bridge, suspended roughly 300 meters up, giving visitors a 360° view over Riyadh. The tower also houses a shopping center, hotels, and offices." },
+        hours: { ar: "الجسر السماوي يوميًا تقريبًا ١٠ص–١٢ منتصف الليل", en: "Sky Bridge roughly daily 10 AM–midnight" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Kingdom+Centre+Tower+Riyadh",
+        image: "photos/RIYADH/Kingdom Centre/kingdom-centre.jpeg",
+        gallery: ["photos/RIYADH/Kingdom Centre/Omrania-Kingdome-Center_Saudi-Arabia-KSA-Abdullah_Aleisa.jpg", "photos/RIYADH/Kingdom Centre/kingdom-centre_omrania-associates1.jpg"] },
+      { name: { ar: "حي السفارات", en: "Diplomatic Quarter (Al Safarat)" }, tag: { ar: "حدائق", en: "Parks" }, desc: { ar: "حي دبلوماسي هادئ بحدائق ومسارات مشي واسعة.", en: "A tranquil diplomatic district with parks and wide walking trails." },
+        info: { ar: "أُنشئ الحي عام ١٩٧٥ ليجمع مقار السفارات والبعثات الأجنبية في مكان واحد، ويتميز بتصميم عمراني حديث يخصص نحو ٣٠٪ من مساحته لحدائق ومساحات خضراء. يحدّه وادي حنيفة غربًا، وأصبح من أفضل مناطق الرياض لمحبي المشي والجري بفضل ممراته المخصصة ومناطقه مثل ميدان العود ومركز فناء الأول الثقافي.", en: "Established in 1975 to consolidate embassies and foreign missions in one place, the district features modern urban planning with roughly 30% of its land devoted to parks and green space. Bordered by Wadi Hanifa to the west, it's become one of Riyadh's best areas for walking and running, with dedicated trails and spots like Oud Square and Fenaa Alawwal Cultural Centre." },
+        hours: { ar: "مفتوح على مدار اليوم (منطقة سكنية ودبلوماسية عامة)", en: "Open all day (a public diplomatic/residential district)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Diplomatic+Quarter+Riyadh",
+        image: "photos/RIYADH/Al Safarat/images.jpg",
+        gallery: ["photos/RIYADH/Al Safarat/حي-السفارات-الرياض.webp"] },
+      { name: { ar: "أكواريبيا قدية", en: "Aquarabia Qiddiya City" }, tag: { ar: "مائي", en: "Water Park" }, desc: { ar: "منتزه مائي عملاق بمسارات وتجارب قياسية عالميًا.", en: "A massive water park with record-breaking rides and attractions." },
+        info: { ar: "يمتد أكواريبيا على مساحة ٢٥٠ ألف متر مربع ضمن مدينة قدية، ويضم ٨ مناطق مواضيعية و٢٢ منزلقًا ولعبة، وأربع تجارب مائية قياسية عالميًا. تُخصَّص أيام الجمعة لزيارة النساء فقط.", en: "Aquarabia spans 250,000 square meters within Qiddiya City, with 8 themed zones, 22 slides and rides, and four world-record water experiences. Fridays are reserved for women-only visits." },
+        hours: { ar: "الأربعاء–الأحد ١٢ظ–٨م (آخر دخول ٧م)", en: "Wed–Sun 12 PM–8 PM (last entry 7 PM)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Aquarabia+Qiddiya+City",
+        bookingUrl: "https://webook.com/en/events/aquarabia-qiddiya-tickets",
+        image: "photos/RIYADH/Aquarabia Qiddiya City/aquarabia-rides.jpg",
+        gallery: ["photos/RIYADH/Aquarabia Qiddiya City/2680615.webp", "photos/RIYADH/Aquarabia Qiddiya City/gallery2-aquarabia.avif", "photos/RIYADH/Aquarabia Qiddiya City/Speedy_Jamezales_Hero.jpg"] },
+      { name: { ar: "بوليفارد وورلد", en: "Boulevard World" }, tag: { ar: "ترفيه", en: "Entertainment" }, desc: { ar: "عروض عالمية وأجنحة دول ضمن فعاليات موسم الرياض.", en: "World pavilions and shows as part of Riyadh Season." },
+        info: { ar: "افتُتح عام ٢٠٢٢ بجوار بوليفارد رياض سيتي، ويعيد تمثيل معالم شهيرة من أكثر من ٢٠ دولة عبر أجنحة وعروض وألعاب مثل التلفريك ورحلات القوارب. يعمل موسميًا خلال فترة موسم الرياض فقط.", en: "Opened in 2022 next to Boulevard Riyadh City, it recreates landmarks from 20+ countries through pavilions, shows, and rides like a cable car and boat rides. It operates seasonally, only during Riyadh Season." },
+        hours: { ar: "يوميًا ٤م–١ص (حتى نهاية موسم الرياض)", en: "Daily 4 PM–1 AM (through the end of Riyadh Season)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Boulevard+World+Riyadh",
+        bookingUrl: "https://webook.com/en/zones/boulevard-world-rs25",
+        image: "photos/RIYADH/Boulevard World/boulevard-world-zone-riyadh.jpg",
+        gallery: ["photos/RIYADH/Boulevard World/Boulevard-World-in-Riyadh-2.jpg", "photos/RIYADH/Boulevard World/lagoon-lake-boulevard-world.jpg", "photos/RIYADH/Boulevard World/2_compressed.jpg"] },
+      { name: { ar: "حراج بن قاسم", en: "Souq Haraj Ibn Qasim" }, tag: { ar: "سوق شعبي", en: "Flea Market" }, desc: { ar: "سوق شعبي مفتوح للمستعمل والمقايضة في جنوب الرياض.", en: "An open-air flea and bargain market in southern Riyadh." },
+        info: { ar: "من أقدم أسواق المزاد الشعبية في الرياض، سُمي باسم بائع مزادات شهير من خمسينيات القرن الماضي. يُباع فيه الأثاث المستعمل والسجاد والأدوات المنزلية بأسعار مناسبة، وانتقل عام ٢٠١٤ إلى موقعه الحالي جنوب شارع البطحاء.", en: "One of Riyadh's oldest flea and auction markets, named after a well-known 1950s auctioneer. It sells used furniture, carpets, and household goods at bargain prices, and moved to its current site south of Al Bat'ha Street in 2014." },
+        hours: { ar: "يوميًا تقريبًا ٩ص–١٢ظ (الأفضل زيارته الخميس والجمعة)", en: "Roughly daily 9 AM–12 PM (best visited Thursday & Friday)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Souq+Haraj+Ibn+Qasim+Riyadh",
+        image: "photos/RIYADH/Hiraj bin qasim/7666848423.jpg",
+        gallery: ["photos/RIYADH/Hiraj bin qasim/2.jpg", "photos/RIYADH/Hiraj bin qasim/sddefault.jpg"] },
+      { name: { ar: "حي الملك عبدالله المالي", en: "King Abdullah Financial District (KAFD)" }, tag: { ar: "معلم", en: "Landmark" }, desc: { ar: "حي أعمال حديث بمعمار مستقبلي وممرات علوية.", en: "A modern business district with futuristic architecture and skywalks." },
+        info: { ar: "يضم أكثر من ١٤٠ مستأجرًا مكتبيًا و٧٥ مقرًا إقليميًا لشركات عالمية، وحقق رقمًا قياسيًا عالميًا في جينيس عام ٢٠٢٥ لأطول شبكة ممرات مشاة علوية متصلة في العالم بطول ١٥.٤٦ كم تربط ٩٥ مبنى، إضافة إلى مطاعم ومقاهي ومساحات عامة.", en: "Home to 140+ office tenants and 75 regional HQs for multinational companies, KAFD earned a Guinness World Record in 2025 for the world's longest continuous elevated pedestrian skyway network — 15.46 km linking 95 buildings. It also has restaurants, cafes, and public spaces." },
+        hours: { ar: "الممرات والمرافق العامة مفتوحة نهارًا؛ تختلف ساعات المطاعم والمحال", en: "Public skywalks open during daylight hours; restaurant/retail hours vary" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=King+Abdullah+Financial+District+Riyadh",
+        image: "photos/RIYADH/King Abdullah Financial District/hero_article.webp",
+        gallery: ["photos/RIYADH/King Abdullah Financial District/9MLlfeNmsGOMvDJHuZouperT40.jpg"] },
+      { name: { ar: "قصر المربع", en: "Murabba Palace" }, tag: { ar: "تراث", en: "Heritage" }, desc: { ar: "قصر تاريخي بناه الملك عبدالعزيز، تحوّل إلى متحف.", en: "A historic palace built by King Abdulaziz, now a museum." },
+        info: { ar: "كان القصر مقر إقامة وعمل الملك عبدالعزيز من عام ١٩٣٨ حتى ١٩٥٣، وتحوّل إلى متحف عام ١٩٩٩. يضم ٣٢ غرفة على طابقين بطراز نجدي تقليدي من الطين والخشب، ويعرض مقتنيات الملك وسياراته الكلاسيكية، من بينها سيارة رولز رويس أهداها ونستون تشرشل للملك عام ١٩٤٦.", en: "The palace served as King Abdulaziz's residence and workplace from 1938 to 1953, becoming a museum in 1999. Its 32 rooms across two floors follow traditional Najdi mud-brick architecture, displaying the King's belongings and classic cars — including a Rolls-Royce gifted by Winston Churchill in 1946." },
+        hours: { ar: "السبت–الخميس ٩ص–١٢ظ و٥–٨م، الجمعة ٥–٨م فقط", en: "Sat–Thu 9 AM–12 PM & 5–8 PM, Friday evenings only 5–8 PM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Murabba+Palace+Riyadh",
+        image: "photos/RIYADH/Murabba Palace/large_52507958025_328f3d29e7_k.webp",
+        gallery: ["photos/RIYADH/Murabba Palace/1023426.jpg", "photos/RIYADH/Murabba Palace/5961018a85ba-59175.jpg", "photos/RIYADH/Murabba Palace/Royal_palace_in_Riyadh,_1937.jpg", "photos/RIYADH/Murabba Palace/ماذا-تعرف-عن-قصر-المربع-التاريخي.jpg"] },
+      { name: { ar: "رياض بارك", en: "Riyadh Park" }, tag: { ar: "تسوق", en: "Shopping" }, desc: { ar: "من أكبر وجهات التسوق والترفيه شمال الرياض.", en: "One of northern Riyadh's largest shopping and dining destinations." },
+        info: { ar: "يقع في حي العقيق شمال الرياض بمساحة ١٣٢ ألف متر مربع، ويضم أكثر من ٥٠٠ متجر و١٢٠ مطعمًا ومقهى، مع مواقف مجانية تتسع لأكثر من ٢٠٠٠ سيارة.", en: "Located in the Al-Aqiq district of northern Riyadh, spanning 132,000 sqm with 500+ stores and 120+ restaurants and cafes, plus free parking for 2,000+ cars." },
+        hours: { ar: "السبت–الأربعاء ١٠ص–١١م، الخميس والجمعة حتى منتصف الليل (الجمعة من ١ظ)", en: "Sat–Wed 10 AM–11 PM, Thu & Fri until midnight (Fri from 1 PM)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Riyadh+Park+Mall",
+        image: "photos/RIYADH/Riyadh Park/riyadh-park-mall-picture-3.webp",
+        gallery: ["photos/RIYADH/Riyadh Park/caption.jpg", "photos/RIYADH/Riyadh Park/riyadh-park-shopping_crop-760x570.webp"] },
+      { name: { ar: "سوق الزل", en: "Souq Al-Zal" }, tag: { ar: "سوق تراثي", en: "Heritage Market" }, desc: { ar: "أقدم سوق تقليدي بالرياض، شهير بالمزادات والتحف.", en: "Riyadh's oldest traditional market, known for auctions and antiques." },
+        info: { ar: "يقع في حي الديرة قرب قصر المصمك، ويمتد على ٣٨ ألف متر مربع منذ أكثر من قرن. يعني اسمه \"سوق السجاد\"، وهو وجهة رئيسية للسجاد اليدوي والتحف والحرف التراثية والمزادات الشعبية.", en: "Located in the Ad-Dirah district near Masmak Fortress, spanning 38,000 sqm for over a century. Its name means \"carpet market\" — a prime spot for handmade rugs, antiques, heritage crafts, and traditional auctions." },
+        hours: { ar: "يوميًا ٩ص–١٢ظ و٤–١٠م (تختلف حسب المحل)", en: "Daily 9 AM–12 PM & 4–10 PM (varies by shop)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Souq+Al-Zal+Riyadh",
+        image: "photos/RIYADH/Souq al-Zal/souq-al-zal-in-riyad.jpg",
+        gallery: ["photos/RIYADH/Souq al-Zal/42c42645-3e16-45c7-85a7-685bebc0cfa9_4096x2732.jpg", "photos/RIYADH/Souq al-Zal/3879190767.jpg", "photos/RIYADH/Souq al-Zal/c7b2dbed-40ec-4934-908c-31e0113254d9.webp"] },
+      { name: { ar: "استاد الأول بارك", en: "Al-Awwal Park Stadium" }, tag: { ar: "رياضة", en: "Sports" }, desc: { ar: "ملعب حديث بواجهة معدنية مميزة، ملعب نادي النصر.", en: "A modern stadium with a striking metallic facade, home of Al-Nassr." },
+        info: { ar: "افتُتح عام ٢٠١٥ باسم ملعب جامعة الملك سعود، وكان ملعب الهلال قبل انتقاله عام ٢٠٢٠، وأصبح منذ ذلك الحين الملعب الرسمي لنادي النصر. يتميز بواجهة معدنية مثقّبة تتلوّن بين البني الترابي والذهبي حسب زاوية ضوء الشمس. تُقام فيه أحيانًا جولات تعريفية بحجز مسبق تشمل المرافق والتقنيات خلف الكواليس.", en: "Opened in 2015 as King Saud University Stadium, it was Al-Hilal's home until their 2020 move, and has since become Al-Nassr's official stadium. Its perforated metallic facade shifts between soil-brown and gold depending on sunlight. Behind-the-scenes tours covering the architecture and facilities are occasionally offered with advance booking." },
+        hours: { ar: "يعتمد على مواعيد المباريات والفعاليات", en: "Depends on match and event schedules" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Al-Awwal+Park+Riyadh",
+        bookingUrl: "https://alawwalparkarena.com/",
+        image: "photos/RIYADH/alawwal park stadium/Alawwal_stadium.jpg",
+        gallery: ["photos/RIYADH/alawwal park stadium/GjMCh7xW8AER-4f.jpg", "photos/RIYADH/alawwal park stadium/47bc1e3c7536c062286dacf6a9c1c63e_bdd4f37783.webp", "photos/RIYADH/alawwal park stadium/al_awwalcat2_fd2523e575.webp"] },
+      { name: { ar: "سيكس فلاجز قدية", en: "Six Flags Qiddiya City" }, tag: { ar: "ترفيه", en: "Theme Park" }, desc: { ar: "أول متنزه سيكس فلاجز خارج أمريكا الشمالية.", en: "The first Six Flags theme park outside North America." },
+        info: { ar: "افتتح في ٣١ ديسمبر ٢٠٢٥ ضمن جبال طويق على بعد ٤٠ دقيقة من الرياض، ويضم ٦ مناطق مواضيعية و٢٨ لعبة وتجربة، من بينها ألعاب حققت أرقامًا قياسية عالمية مثل Falcon's Flight.", en: "Opened December 31, 2025, in the Tuwaiq Mountains 40 minutes from Riyadh, with six themed lands and 28 rides and attractions — including world-record-breaking rides like Falcon's Flight." },
+        hours: { ar: "يوميًا من الساعة ٤م", en: "Daily from 4 PM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Six+Flags+Qiddiya+City",
+        bookingUrl: "https://www.sixflagsqiddiyacity.com/",
+        image: "photos/RIYADH/six flags qiddiya city/hero-sixflags.jpg",
+        gallery: ["photos/RIYADH/six flags qiddiya city/FalconsFlight_SixFlagsQiddiyaCity.jpg", "photos/RIYADH/six flags qiddiya city/Iron-Rattler.jpg", "photos/RIYADH/six flags qiddiya city/six-flags-qiddiya-theme-park-saudi-arabia-2025.jpg"] },
+    ],
+    food: [
+      { name: { ar: "مطعم القرية النجدية", en: "Najd Village" }, kind: "local", desc: { ar: "تجربة نجدیة عريقة تقدم الكبسة والمطازيز والجريش في أجواء تراثية.", en: "Authentic Najdi dining experience serving Kabsa, Matazeez, and Jareesh in heritage setting." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Najd+Village+Riyadh" },
+      { name: { ar: "مطعم السدة", en: "Al-Saddah Restaurant" }, kind: "local", desc: { ar: "من أشهر مطاعم المندي والمدفون واللحم الطازج في العاصمة.", en: "Famous Saudi restaurant branch for authentic Mandi, Madghout, and lamb." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Al+Saddah+Restaurant+Riyadh" },
+      { name: { ar: "مطعم الرومانسية", en: "Al-Romansiah Restaurant" }, kind: "local", desc: { ar: "وجهة رائدة للأطباق السعودية التراثية والولائم النجدية.", en: "Leading Saudi dining spot famous for Kabsa, Mandi, and traditional feasts." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Al+Romansiah+Restaurant+Riyadh" },
+      { name: { ar: "مطعم الشرفة", en: "Al Shurfa Restaurant" }, kind: "local", desc: { ar: "أجواء شرقية ونجدية ساحرة وجلسات خارجية متميزة في الرياض.", en: "Charming Middle Eastern dining with scenic outdoor seating and authentic dishes." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Al+Shurfa+Restaurant+Riyadh" },
+      { name: { ar: "مطعم سهيل", en: "Suhail Restaurant" }, kind: "local", desc: { ar: "مطعم سعودي عصري يقدم المأكولات النجدية الأصيلة بطابع فاخر.", en: "Modern Saudi restaurant offering authentic Najdi culinary traditions with fine dining flare." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Suhail+Restaurant+Riyadh" },
+      { name: { ar: "مطعم إل بي إم", en: "LPM Restaurant & Bar" }, kind: "intl", desc: { ar: "مطعم فرنسي فاخر مستوحى من الريفييرا الفرنسية في العليا.", en: "Upscale French Riviera dining destination offering Mediterranean flavors in Olaya." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=LPM+Restaurant+Riyadh" },
+      { name: { ar: "مطعم روكا الرياض", en: "ROKA Riyadh" }, kind: "intl", desc: { ar: "وجهة يابانية عصرية حائزة على جوائز متخصصة في مشاوي الروباتا.", en: "Award-winning contemporary Japanese robatayaki restaurant in Sulaimaniyah." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=ROKA+Riyadh" },
+      { name: { ar: "مطعم تشيبرياني", en: "Cipriani Riyadh" }, kind: "intl", desc: { ar: "مطعم إيطالي نخبوي يقدم المأكولات الفينيسية الكلاسيكية والخدمة الراقية.", en: "Elite Italian fine-dining restaurant offering classic Venetian cuisine and signature service." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Cipriani+Riyadh" },
+    ],
+    hotels: [
+      { name: { ar: "فندق فورسيزونز الرياض", en: "Four Seasons Hotel Riyadh" }, desc: { ar: "يشغل الطوابق العليا من برج المملكة بأرقى إطلالات بانورامية على العاصمة.", en: "Occupies the upper floors of Kingdom Centre offering luxury & panoramic capital views." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=Four+Seasons+Hotel+Riyadh+at+Kingdom+Centre" },
+      { name: { ar: "فندق ريتز كارلتون الرياض", en: "The Ritz-Carlton, Riyadh" }, desc: { ar: "قصور فندقية فاخرة وسط حدائق غناء تمتد على مساحة ٥٢ فدانًا.", en: "Palatial 5-star luxury hotel set amid 52 acres of landscaped gardens." }, rating: 4.7, mapsUrl: "https://www.google.com/maps?q=The+Ritz+Carlton+Riyadh" },
+      { name: { ar: "فندق الفيصلية (ماندرين أورينتال)", en: "Mandarin Oriental Al Faisaliah" }, desc: { ar: "أحد أبرز معالم الرياض الفاخرة ببرج الفيصلية يجمع بين الفخامة والأصالة.", en: "Iconic luxury landmark in Al Faisaliah Tower blending Saudi heritage with elegance." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=Mandarin+Oriental+Al+Faisaliah+Riyadh" },
+      { name: { ar: "فندق جي دبليو ماريوت الرياض", en: "JW Marriott Hotel Riyadh" }, desc: { ar: "برج فندقي عصري يقع على طريق الملك فهد يضم مرافق سبا ومطاعم عالمية.", en: "Contemporary luxury tower on King Fahd Road featuring wellness spa and fine dining." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=JW+Marriott+Hotel+Riyadh" },
+      { name: { ar: "فندق فيرمونت الرياض", en: "Fairmont Riyadh" }, desc: { ar: "فندق راقٍ بالقرب من مجمع البوابة الاقتصادية يوفر أجنحة فاخرة ونادي صحي.", en: "Sophisticated luxury hotel near Business Gate featuring lavish suites and health club." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Fairmont+Riyadh" },
+      { name: { ar: "فندق وهيلتون الرياض والوحدات السكنية", en: "Hilton Riyadh Hotel & Residences" }, desc: { ar: "وجهة فندقية ضخمة تُطل على غرناطة مول بأحدث مرافق المؤتمرات والترفيه.", en: "Grand hotel complex overlooking Granada Mall with world-class facilities & dining." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Hilton+Riyadh+Hotel+%26+Residences" },
+      { name: { ar: "فندق إنتركونتيننتال الرياض", en: "InterContinental Riyadh" }, desc: { ar: "منتجع فاخر وسط العاصمة يحيط به ملعب غولف بـ ٩ حفر وحدائق خضراء.", en: "Luxury city resort surrounded by a 9-hole golf course and lush landscaped grounds." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=InterContinental+Riyadh" },
+      { name: { ar: "فندق وأجنحة موفنبيك الرياض", en: "Mövenpick Hotel & Residences Riyadh" }, desc: { ar: "فندق حديث يقع في حي الغدير بالقرب من مركز الملك عبدالله المالي.", en: "Modern hotel and residential property located near KAFD in Al Ghadir district." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Movenpick+Hotel+%26+Residences+Riyadh" },
+      { name: { ar: "فندق راديسون كولكشن مانسارد الرياض", en: "Radisson Collection Hotel, Mansard Riyadh" }, desc: { ar: "تصميم فرنسي مستوحى من طراز أوسمان بالقرب من مركز الملك عبدالله المالي.", en: "Haussmannian French architecture-inspired luxury hotel near KAFD." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Radisson+Collection+Hotel+Mansard+Riyadh" },
+      { name: { ar: "فندق وسبا نارسيسوس الرياض", en: "Narcissus Hotel & Spa Riyadh" }, desc: { ar: "فندق ٥ نجوم كلاسيكي فاخر يقع في قلب شارع التحرير بالرياض.", en: "Classic 5-star luxury hotel offering opulent suites and full spa services in Olaya." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Narcissus+Hotel+%26+Spa+Riyadh" },
+    ],
+    gyms: [
+      {
+        name: { ar: "فيتنس تايم لاديز الرياض", en: "Fitness Time Ladies Riyadh" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "مركز نسائي متكامل يضم أحدث أجهزة اللياقة البدنية والمسابح وحصص التخسيس.", en: "Full-service ladies gym branch featuring cardio, weight training, and swimming pools." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Ladies+Riyadh"
+      },
+      {
+        name: { ar: "نيويو جيم نسائي", en: "NuYu Fitness Ladies" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "أول شبكة أندية رياضية نسائية حصرية بالسعودية مصممة خصيصًا للسيدات.", en: "Saudi's premier exclusive women-only fitness club offering dynamic group classes." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=NuYu+Fitness+Ladies+Riyadh"
+      },
+      {
+        name: { ar: "فيتنس تايم برو الرياض", en: "Fitness Time Pro Riyadh" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "صالة رياضية ضخمة مخصصة للرجال مع مسابح أولمبية وأجهزة حديثة.", en: "Large men's sports club with Olympic pools, strength zones, and sauna." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Pro+Riyadh"
+      },
+      {
+        name: { ar: "جولدز جيم الرياض", en: "Gold's Gym Riyadh" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "فرع رائد لبناء الأجسام واللياقة البدنية بأحدث أجهزة التمرين والحديد.", en: "World-renowned bodybuilding and fitness gym with dedicated heavy lifting zones." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Gold%27s+Gym+Riyadh"
+      },
+      {
+        name: { ar: "استوديو ون ريبل الرياض", en: "1Rebel Riyadh" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "استوديو لياقة بدنية عصري راقٍ متخصص في تمارين الملاكمة والسايكلنغ المكثفة.", en: "High-end boutique fitness studio offering intensive spin and boxing workouts." },
+        rating: 4.7,
+        mapsUrl: "https://www.google.com/maps?q=1Rebel+Riyadh"
+      }
+    ],
+  },
+  {
+    id: "abha",
+    name: { ar: "أبها", en: "Abha" },
+    tagline: { ar: "عروس الضباب", en: "City of the fog" },
+    intro: { ar: "مدينة الجبال الخضراء والسحاب المنخفض في عسير.", en: "City of green mountains and low clouds in Asir." },
+    theme: { hero1: "#2F6B4A", hero2: "#163A2C", bg: "#EEF3ED", surface: "#FFFFFF", surface2: "#E3EAE1", text: "#16352A", muted: "#4F6259", accent: "#2F6B4A", accentSoft: "#C98A3B", line: "#DAE3D8" },
+    places: [
+      { name: { ar: "جبل السودة", en: "Jabal Sawda" }, tag: { ar: "طبيعة", en: "Nature" }, desc: { ar: "أعلى قمة في المملكة بأجواء ضبابية.", en: "The Kingdom's highest peak, often misty." },
+        info: { ar: "يبلغ ارتفاع جبل السودة نحو ٣٠١٥ مترًا، ما يجعله أعلى قمة في السعودية، ويقع ضمن سلسلة جبال عسير على بعد ٢٠ كم من أبها. يصعد الزوار قمته عبر تلفريك أو طريق جبلي، وسط أجواء باردة وضباب دائم يميّز المنطقة عن بقية أنحاء المملكة.", en: "Jabal Sawda rises to roughly 3,015 meters, making it Saudi Arabia's highest peak, part of the Asir mountain range about 20 km from Abha. Visitors reach the summit by cable car or a mountain road, amid the cool, fog-shrouded climate that sets the region apart from the rest of the Kingdom." },
+        hours: { ar: "منطقة جبلية مفتوحة بلا ساعات رسمية ثابتة؛ يُنصح بمراجعة مواعيد تلفريك السودة", en: "An open mountain area with no fixed official hours; check the Sawda cable car for its own schedule" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jabal+Sawda+Abha",
+        image: "photos/ABHA/Jabal Sawda/1809176.jpg",
+        gallery: ["photos/ABHA/Jabal Sawda/DjYP6yRXcAM-ZCx.jpg"] },
+      { name: { ar: "قرية رجال ألمع", en: "Rijal Almaa" }, tag: { ar: "تراث", en: "Heritage" }, desc: { ar: "قرية حجرية تاريخية بألوان عسير.", en: "A historic stone village in Asir colors." },
+        info: { ar: "تبعد القرية نحو ٤٥–٥٠ كم عن أبها، وعمرها يتجاوز ٩٠٠ عام، وتضم نحو ٦٠ قصرًا حجريًا مزخرفًا بألوان زاهية على الطراز العسيري. يُعد قصر آل العلوان متحفها الرئيسي، ويحتضن أكثر من ٢٠٠٠ قطعة أثرية موزعة على ١٩ قسمًا.", en: "The village lies roughly 45–50 km from Abha and is over 900 years old, with about 60 stone palaces decorated in vivid Asiri colors. Al-Alwan Palace serves as its main museum, housing 2,000+ artifacts across 19 sections." },
+        hours: { ar: "يوميًا تقريبًا ٩ص–٩م (يُغلق وقت الصلاة)", en: "Roughly daily 9 AM–9 PM (closes during prayer times)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Rijal+Almaa+Village",
+        image: "photos/ABHA/Rijal Almaa/Rijal_Almaa_village_2021.jpg",
+        gallery: ["photos/ABHA/Rijal Almaa/7593.jpeg", "photos/ABHA/Rijal Almaa/images.jpg"] },
+      { name: { ar: "قرية المفتاحة", en: "Al-Muftaha Village" }, tag: { ar: "فنون", en: "Arts" }, desc: { ar: "حي فني وثقافي بمعارض وورش.", en: "An arts and culture quarter." },
+        info: { ar: "حي ثقافي في قلب أبها خُصص كمركز للفنون التشكيلية والتصويرية والحرف اليدوية، ويضم استوديوهات ومعارض لفنانين محليين. تختلف ساعات بعض المعارض حسب الفعاليات، والأجواء الأنشط فيه غالبًا مساءً بين المقاهي والمعارض.", en: "A cultural quarter in the heart of Abha dedicated to visual arts, photography, and handicrafts, with studios and galleries for local artists. Some gallery hours shift around events, and evenings tend to be liveliest with cafes and cultural activity." },
+        hours: { ar: "تختلف حسب المعرض والفعالية؛ الأنشط مساءً", en: "Varies by gallery and event; liveliest in the evening" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Al-Muftaha+Village+Abha",
+        image: "photos/ABHA/Al-Muftaha Village/almftah.png",
+        gallery: ["photos/ABHA/Al-Muftaha Village/muftaha_village_2026_may_21_muftaha_neighborhood_106450-full-en1779283237.jpg", "photos/ABHA/Al-Muftaha Village/المفتاحةAR23092024-1-1024x640.jpg"] },
+      { name: { ar: "تلفريك أبها", en: "Abha Cable Car" }, tag: { ar: "مغامرة", en: "Adventure" }, desc: { ar: "إطلالات جبلية معلّقة.", en: "Aerial mountain views." },
+        info: { ar: "تضم أبها عدة محطات تلفريك، أبرزها تلفريك الجبل الأخضر وتلفريك أبها الجديدة، وتتراوح تذاكر الذهاب والعودة بين ٥٠ و٩٠ ريالًا حسب المسار. تعمل بعض المحطات من الأربعاء إلى السبت فقط، وقد تتقلّص الساعات في رمضان.", en: "Abha has several cable car stations, most notably the Green Mountain and New Abha cable cars, with round-trip tickets ranging roughly 50–90 SAR depending on the route. Some stations only run Wednesday to Saturday, with reduced hours during Ramadan." },
+        hours: { ar: "يختلف حسب المحطة، غالبًا الأربعاء–السبت من ٢ حتى ٧م تقريبًا", en: "Varies by station, commonly Wed–Sat roughly 2–7 PM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Abha+Cable+Car",
+        image: "photos/ABHA/Abha Cable Car/تلفريك-ابها.jpg",
+        gallery: ["photos/ABHA/Abha Cable Car/منتزه-الجبل-الأخضر-أبها-1024x683-1.jpg"] },
+      { name: { ar: "قلعة شمسان التاريخية", en: "Shamsan Historic Castle" }, tag: { ar: "تراث", en: "Heritage" }, desc: { ar: "قلعة عثمانية تاريخية تعلو جبل شمسان شمال شرق أبها.", en: "A historic Ottoman-era fortress atop Shamsan Mountain northeast of Abha." },
+        info: { ar: "تقع القلعة على ارتفاع ٢٢٠٠ متر، وكانت البوابة الرئيسية لأبها من جهة عقبة الشعار وخط الدفاع الأول عن المدينة عبر العصور. بُنيت من الصخور الجرانيتية الكبيرة وسقوفها من جذوع أشجار العرعر، وتبلغ مساحتها نحو ٥٣٨٩ مترًا مربعًا، وتضم برجًا دائريًا في ركنها الشمالي.", en: "Sitting at 2,200 meters, the castle was Abha's main gate from the north via Aqabat Al-Sha'ar, and its first line of defense through the ages. Built from large granite boulders with roofs of juniper tree trunks, it spans about 5,389 square meters and features a circular tower at its northern corner." },
+        hours: { ar: "غير محددة رسميًا؛ يُفضّل الزيارة نهارًا", en: "No official fixed hours; daytime visits recommended" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Shamsan+Castle+Abha",
+        image: "photos/ABHA/قلعة شمسان التاريخية/56022B65-D1DF-4A1E-90E2-AB314176BC18.jpeg",
+        gallery: ["photos/ABHA/قلعة شمسان التاريخية/C75046D8-0B1A-4899-A30E-FA37ABF64A6E.jpeg", "photos/ABHA/قلعة شمسان التاريخية/images (1).jpg", "photos/ABHA/قلعة شمسان التاريخية/images.jpg"] },
+      { name: { ar: "ممشى الضباب", en: "Fog Walkway (Mamsha Al-Dabab)" }, tag: { ar: "طبيعة", en: "Nature" }, desc: { ar: "ممشى جبلي يمتد بين الغيوم في حي الضباب.", en: "A mountain walkway stretching through the clouds in the Al-Dabab district." },
+        info: { ar: "يمتد الممشى نحو ٧ كم بعرض ١٤ مترًا فوق جبال أبها المطلة على تهامة، ويشتهر بمناخه البارد وضبابه شبه الدائم خاصة في أغسطس. يستضيف فعاليات موسمية كعروض الليزر والإضاءة والفلكلور الشعبي.", en: "The walkway stretches about 7 km and 14 meters wide across Abha's mountains overlooking Tihama, known for its cool climate and near-constant fog, especially in August. It hosts seasonal events like laser and light shows and folk performances." },
+        hours: { ar: "مفتوح للزوار على مدار اليوم غالبًا، مع فعاليات مسائية موسمية", en: "Generally open to visitors throughout the day, with seasonal evening events" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Fog+Walkway+Abha",
+        image: "photos/ABHA/ممشى الضباب/2170458.jpg",
+        gallery: ["photos/ABHA/ممشى الضباب/mmsh-aldbab.webp"] },
+    ],
+    food: [
+      { name: { ar: "مطعم الجوري جاردن", en: "Al Jouri Garden Restaurant" }, kind: "local", desc: { ar: "جلسات حدائق غناء تقدم أشهى المأكولات الجبلية والمشويات والأطباق العربية.", en: "Charming garden dining serving authentic grills, local mountain dishes, and Arabic food." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Al+Jouri+Garden+Restaurant+Abha" },
+      { name: { ar: "مطعم السدة أبها", en: "Al-Saddah Restaurant Abha" }, kind: "local", desc: { ar: "من أشهر مطاعم المندي واللحم الطازج والمظبي في أبها.", en: "Famous Saudi restaurant branch for authentic Mandi, Madhbi, and fresh meats." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Al+Saddah+Restaurant+Abha" },
+      { name: { ar: "مطعم الرومانسية أبها", en: "Al-Romansiah Restaurant Abha" }, kind: "local", desc: { ar: "وجهة ممتازة للولائم والأطباق الشعبية والكبسة السعودية الأصيلة.", en: "Leading Saudi dining spot famous for Kabsa, Mandi, and traditional feasts." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Al+Romansiah+Restaurant+Abha" },
+      { name: { ar: "مطعم حراء أبها", en: "Hira Restaurant Abha" }, kind: "local", desc: { ar: "علامة عريقة للمأكولات الحجازية والجنوبية في قلب أبها.", en: "Classic Hijazi & Southern Saudi traditional cuisine restaurant in Abha." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Hira+Restaurant+Abha" },
+      { name: { ar: "مطعم التراث العسيري", en: "Asir Heritage Restaurant" }, kind: "local", desc: { ar: "يقدم أطباق العريكة والمصلية والتصاميم الجنوبية الشعبية الفاخرة.", en: "Authentic Southern cuisine serving traditional Areeka and local Asiri delicacies." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Asir+Heritage+Restaurant+Abha" },
+      { name: { ar: "مطعم تالين أبها", en: "Taleen Restaurant Abha" }, kind: "intl", desc: { ar: "مطعم عصري راقٍ يقدم أطباقًا عالمية وإيطالية ومأكولات بحرية في أجواء مميزة.", en: "Modern upscale restaurant serving international, Italian, and seafood dishes in a stylish atmosphere." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Taleen+Restaurant+Abha" },
+    ],
+    hotels: [
+      { name: { ar: "سيتادين السلام أبها", en: "Citadines Al Salam Abha" }, desc: { ar: "شقق فندقية عصرية مجهزة بالكامل توفر إطلالات جبلية.", en: "Modern serviced apartments offering fully-equipped suites and mountain views." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Citadines+Al+Salam+Abha" },
+      { name: { ar: "فندق ميركيور أبها", en: "Mercure Abha Hotel" }, desc: { ar: "فندق جبالي يطل على مدينة أبها ويوفر أجنحة مريحة ومرافق ترفيهية.", en: "Hilltop hotel offering panoramic views of Abha city and comfortable suites." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Mercure+Abha+Hotel" },
+      { name: { ar: "فندق عليان أبها", en: "Olayan Hotel Abha" }, desc: { ar: "فندق عصري ٤ نجوم يقع بالقرب من منتزه السودة والخدمات الرئيسية.", en: "Modern 4-star hotel conveniently located near Al-Soodah park and city attractions." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Olayan+Hotel+Abha" },
+      { name: { ar: "فندق بودل أبها", en: "Boudl Abha" }, desc: { ar: "أجنحة فندقية راقية ومجهزة بالكامل تناسب العائلات في موقع متميز.", en: "Upscale family-friendly hotel suites with excellent amenities in central Abha." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Boudl+Abha" },
+      { name: { ar: "فندق شدا أبها", en: "SHADA Hotel Abha" }, desc: { ar: "فندق بوتيك سعودي مميز مستوحى من الفن والتراث العسيري المحلي.", en: "Charming Saudi boutique hotel reflecting local Asiri heritage and artwork." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=SHADA+Hotel+Abha" },
+      { name: { ar: "فندق عابر أبها", en: "Aber Abha Hotel" }, desc: { ar: "فندق حديث بأجواء مريحة وأسعار مناسبة على طريق الملك فهد.", en: "Modern hotel providing stylish, comfortable rooms on King Fahd Road." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Aber+Abha+Hotel" },
+      { name: { ar: "فندق البحيرة أبها", en: "Al Buhaira Hotel Abha" }, desc: { ar: "فندق عريق يقع بالقرب من بحيرة السد ومناطق التنزه والأسوق.", en: "Classic hotel located near the dam lake and downtown shopping districts." }, rating: 4.1, mapsUrl: "https://www.google.com/maps?q=Al+Buhaira+Hotel+Abha" },
+    ],
+    gyms: [
+      {
+        name: { ar: "فيتنس تايم لاديز أبها", en: "Fitness Time Ladies Abha" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "فرع نسائي متكامل يضم مسابح وأجهزة لياقة بدنية وحصص تدريب جماعية.", en: "Dedicated ladies gym branch featuring modern equipment, pools, and fitness classes." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Ladies+Abha"
+      },
+      {
+        name: { ar: "نادي بي فيت نسائي أبها", en: "B-Fit Ladies Abha" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "صالة رياضية نسائية فاخرة توفر أحدث أجهزة الكارديو وحصص التخسيس.", en: "Modern women's health club with specialized cardio and group fitness sessions." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=B-Fit+Ladies+Abha"
+      },
+      {
+        name: { ar: "فيتنس تايم برو أبها", en: "Fitness Time Pro Abha" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "أكبر نادي رياضي مخصص للرجال في أبها يضم مسابح وصالات حديد متطورة.", en: "Abha's largest men's gym featuring swimming pools and advanced strength zones." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Pro+Abha"
+      },
+      {
+        name: { ar: "بودي ماسترز أبها", en: "Body Masters Abha" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "نادي رياضي رجالي راقٍ يضم أحدث المعدات الرياضية ومدربين محترفين.", en: "Upscale men's sports club with state-of-the-art strength & cardio equipment." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Body+Masters+Abha"
+      },
+      {
+        name: { ar: "نادي الأبطال الرياضي أبها", en: "Champions Gym Abha" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "صالة مخصصة لتمارين كمال الأجسام واللياقة البدنية والقوة العضلية.", en: "Dedicated heavy lifting and bodybuilding gym with professional equipment." },
+        rating: 4.5,
+        mapsUrl: "https://www.google.com/maps?q=Champions+Gym+Abha"
+      }
+    ],
+  },
+  {
+    id: "hail",
+    name: { ar: "حائل", en: "Hail" },
+    tagline: { ar: "بوابة الشمال وأرض الكرم", en: "Gateway of the north" },
+    intro: { ar: "أرض النقوش الصخرية والصحراء الحمراء وجبال أجا وسلمى.", en: "Land of rock art, red desert, and the Aja and Salma mountains." },
+    theme: { hero1: "#8A3247", hero2: "#3A1723", bg: "#F8EEEC", surface: "#FFFFFF", surface2: "#F1E1E0", text: "#2A1620", muted: "#6E5058", accent: "#9C3B52", accentSoft: "#D08A5C", line: "#EAD8D6" },
+    places: [
+      { name: { ar: "جبة والشويمس", en: "Jubbah & Al-Shuwaymis" }, tag: { ar: "تراث عالمي", en: "UNESCO" }, desc: { ar: "نقوش صخرية مدرجة باليونسكو.", en: "UNESCO-listed rock art." },
+        info: { ar: "أُدرج الموقع باليونسكو عام ٢٠١٥، ويضم قسمين: جبل أم سنمان في جبة (٩٠ كم شمال غرب حائل، بطريق معبّد ومركز زوار حديث)، وجبال المنجور ورأت في الشويمس (٢٥٠ كم جنوب حائل، يتطلب مركبة صحراوية). يضم نقوشًا صخرية وكتابات يتجاوز عمرها ١٠ آلاف عام.", en: "Inscribed by UNESCO in 2015, the site has two parts: Jabal Umm Sinman at Jubbah (90 km northwest of Hail, via a paved road with a modern visitor center) and Jabal Al-Manjor and Raat at Shuwaymis (250 km south of Hail, requiring a desert-capable vehicle). It holds petroglyphs and inscriptions spanning over 10,000 years." },
+        hours: { ar: "لا ساعات رسمية محددة؛ جبة تُزار نهارًا عبر طريق معبّد، والشويمس يتطلب مركبة دفع رباعي", en: "No fixed official hours; Jubbah is visited by day via a paved road, Shuwaymis requires a 4x4 vehicle" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jubbah+Rock+Art+Hail",
+        image: "photos/HAIL/Jubbah & Al-Shuwaymis/9079142919.jpg",
+        gallery: ["photos/HAIL/Jubbah & Al-Shuwaymis/1d5ada588088353f117740e0ca96698c.jpeg", "photos/HAIL/Jubbah & Al-Shuwaymis/من_آثار_الرسوم_الصخرية_في_موقع_جبة_والشويمس_بحائل.jpg"] },
+      { name: { ar: "قلعة عيرف", en: "A'arif Fort" }, tag: { ar: "تراث", en: "Heritage" }, desc: { ar: "قلعة تاريخية تطل على المدينة.", en: "A historic fort overlooking the city." },
+        info: { ar: "قلعة تاريخية تعود لعام ١٨٤٠، تقع على قمة جبل عِرف وتطل على شمال المدينة. تضم أبراج مراقبة ونوافذ وغرف سكنية وحمامات ومسجدًا ومستودعات كانت تتيح للسكان الإقامة لفترات طويلة.", en: "A historic fortress dating to 1840, sitting atop Jabal Irf with views over the northern city. It includes watchtowers, windows, residential quarters, baths, a mosque, and storerooms that once let residents live there for extended periods." },
+        hours: { ar: "يوميًا تقريبًا من ٨ص حتى ٥م، الدخول مجاني", en: "Roughly daily 8 AM–5 PM, free admission" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=A%27arif+Fort+Hail",
+        image: "photos/HAIL/A'arif Fort/تصميم_القلعةAR09012025-1024x640.jpg",
+        gallery: ["photos/HAIL/A'arif Fort/images (1).jpg", "photos/HAIL/A'arif Fort/images.jpg"] },
+      { name: { ar: "قصر القشلة", en: "Qishlah Palace" }, tag: { ar: "تراث", en: "Heritage" }, desc: { ar: "قصر طيني كبير من أشهر معالم حائل.", en: "A large mud palace, a Hail landmark." },
+        info: { ar: "تبلغ مساحة القصر نحو ٢٠ ألف متر مربع، ويُعد أكبر وأقدم مبنى طيني في الشرق الأوسط. الفناء والواجهات الخارجية غالبًا متاحة نهارًا، بينما تُفتح بعض القاعات الداخلية لفعاليات ثقافية مسائية خصوصًا في عطلة نهاية الأسبوع.", en: "Spanning about 20,000 square meters, it's considered the largest and oldest mud-brick building in the Middle East. The courtyard and exterior are usually accessible during the day, while some interior halls open for evening cultural events, especially on weekends." },
+        hours: { ar: "تقريبًا ٩ص–٥م، وقد تختلف موسميًا (قد يكون جزء منه مغلقًا حاليًا للترميم)", en: "Roughly 9 AM–5 PM, may vary seasonally (parts may currently be closed for restoration)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Qishlah+Palace+Hail",
+        image: "photos/HAIL/Qishlah Palace/qishlah-palace.jpg",
+        gallery: ["photos/HAIL/Qishlah Palace/aoIJ7cgiO5A7xr6p4nNPJLaOpfmqnxNrLl0yeQL4.jpg", "photos/HAIL/Qishlah Palace/images (2).jpg"] },
+      { name: { ar: "صحراء النفود", en: "Nefud Desert" }, tag: { ar: "طبيعة", en: "Nature" }, desc: { ar: "كثبان رملية حمراء ممتدة.", en: "Sweeping red sand dunes." },
+        info: { ar: "تشتهر كثبان النفود الحمراء بالتزلج الرملي وركوب الجمال والدراجات الرباعية وتجارب التخييم الليلي تحت سماء صافية بعيدًا عن التلوث الضوئي. يوفّر مشغّلو الرحلات في حائل الخيام والطعام والأدلاء، ويُنصح بعدم التوغل داخل الصحراء دون مرشد.", en: "The red Nefud dunes are known for sandboarding, camel rides, quad biking, and overnight camping under clear, light-pollution-free skies. Local operators in Hail supply tents, food, and guides — venturing into the interior without a guide isn't advised." },
+        hours: { ar: "صحراء مفتوحة على مدار الساعة؛ يُفضّل التخييم مع مشغّل رحلات محلي", en: "An open desert, accessible around the clock; camping with a local operator is recommended" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Nefud+Desert+Hail",
+        image: "photos/HAIL/Nefud Desert/images (1).jpg",
+        gallery: ["photos/HAIL/Nefud Desert/images.jpg"] },
+      { name: { ar: "سوق برزان الشعبي", en: "Barzan Traditional Market" }, tag: { ar: "سوق تراثي", en: "Heritage Market" }, desc: { ar: "سوق شعبي عمره أكثر من قرن، بجوار قصر برزان التاريخي.", en: "A century-old traditional market beside the historic Barzan Palace." },
+        info: { ar: "يقع السوق قرب مسجد برزان القديم وموقع قصر برزان الذي بناه الأمير محمد بن عبدالمحسن آل علي عام ١٨٠٨، وكان مقرًا لحكم أسرة آل رشيد. يبيع السوق منتجات محلية كالحبوب والنباتات المجففة والفواكه والخضار والملابس والأثاث، وكان من ضمن ٨ أسواق شعبية اختارتها هيئة السياحة للتطوير عام ٢٠١٥.", en: "The market sits near the Old Barzan Mosque, on the site of Barzan Palace, built in 1808 by Prince Muhammad bin Abdul-Muhsin Al Ali and once the seat of the Al Rashid family's rule. It sells local goods — grains, dried plants, fruits, vegetables, clothing, and furniture — and was one of 8 traditional markets chosen for development by the Saudi Tourism Authority in 2015." },
+        hours: { ar: "ساعات السوق التقليدية غالبًا صباحية ومسائية؛ يُنصح بالزيارة نهارًا", en: "Typically morning and evening trading hours; daytime visits recommended" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Barzan+Market+Hail",
+        image: "photos/HAIL/سوق برزان الشعبي/unnamed.webp",
+        gallery: ["photos/HAIL/سوق برزان الشعبي/unnamed (1).webp"] },
+    ],
+    food: [
+      { name: { ar: "مطعم التراث الحائلي", en: "Hail Heritage Restaurant" }, kind: "local", desc: { ar: "يقدم أشهى الأطباق التراثية كالمطازيز والكبسة الحائلية في أجواء شعبية.", en: "Authentic Haili traditional food serving Matazeez, Kabsa, and local meats." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Hail+Heritage+Restaurant" },
+      { name: { ar: "مطعم التراث السعودي", en: "Saudi Heritage Restaurant Hail" }, kind: "local", desc: { ar: "وجهة شعبية ممتازة للولائم والمأكولات الشمالية والتراثية.", en: "Popular destination for Northern Saudi traditional feasts and heritage recipes." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Saudi+Heritage+Restaurant+Hail" },
+      { name: { ar: "مطعم أستاذ المأكولات التراثية", en: "Ostad Heritage Cuisine" }, kind: "local", desc: { ar: "أطباق شمالية شعبية وحائلية طازجة في جلسات مريحة.", en: "Traditional Haili recipes cooked daily in a cozy cultural setting." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Ostad+Heritage+Cuisine+Hail" },
+      { name: { ar: "مطعم لا فيندوم حائل", en: "La Vendome Restaurant" }, kind: "intl", desc: { ar: "مطعم وفندق فاخر يقدم أطباقًا عالمية وإيطالية مميزة بقلب حائل.", en: "Fine dining restaurant offering international and European specialties in Hail." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=La+Vendome+Restaurant+Hail" },
+    ],
+    hotels: [
+      { name: { ar: "فندق ميلينيوم حائل", en: "Millennium Hail Hotel" }, desc: { ar: "فندق فاخر ٥ نجوم يقع مقابل مدينة حائل الاقتصادية بمرافق متكاملة.", en: "5-star luxury hotel located opposite Hail Economic City with spa & pool." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Millennium+Hail+Hotel" },
+      { name: { ar: "جراند ميلينيوم حائل", en: "Grand Millennium Hotel Hail" }, desc: { ar: "أرقى المنتجات الفندقية الحديثة بحائل بتصميم ملكي وأحدث مرافق المؤتمرات.", en: "Ultra-luxury hotel tower offering opulent suites, fine dining, and grand halls." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=Grand+Millennium+Hotel+Hail" },
+      { name: { ar: "فندق جولدن توليب حائل", en: "Golden Tulip Hail Hotel" }, desc: { ar: "فندق عصري يقع في موقع استراتيجي في قلب مدينة حائل.", en: "Modern hotel situated in a prime location in the heart of Hail." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Golden+Tulip+Hail+Hotel" },
+      { name: { ar: "فندق هوليداي فيلا حائل", en: "Holiday Villa Hail Hotel" }, desc: { ar: "فندق راقٍ بالقرب من استاد حائل يوفر أجنحة حديثة ونادي صحي.", en: "Stylish hotel near Hail Stadium featuring modern rooms and fitness center." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Holiday+Villa+Hail+Hotel" },
+      { name: { ar: "فندق بودل حائل", en: "Boudl Hail" }, desc: { ar: "أجنحة فندقية مجهزة ومريحة تناسب العائلات في حي متميز.", en: "Comfortable family-friendly hotel suites with excellent facilities." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Boudl+Hail" },
+      { name: { ar: "فندق عابر حائل", en: "Aber Hail Hotel" }, desc: { ar: "شقق وغرف فندقية عصرية بتصميم حديث وأسعار مناسبة.", en: "Contemporary hotel offering stylish rooms and convenient amenities." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Aber+Hail+Hotel" },
+      { name: { ar: "فندق الخزامى حائل", en: "Al Khozama Hotel Hail" }, desc: { ar: "فندق هادئ يوفر إقامة مريحة بالقرب من المعالم التاريخية والتجارية.", en: "Tranquil hotel providing comfortable accommodations near historic sites." }, rating: 4.1, mapsUrl: "https://www.google.com/maps?q=Al+Khozama+Hotel+Hail" },
+      { name: { ar: "فندق رؤوم إن حائل", en: "Raoum Inn Hail" }, desc: { ar: "شقق فندقية مجهزة بمدينة حائل تضمن راحة الزوار والعائلات.", en: "Fully-equipped hotel apartments ensuring a relaxed stay for families." }, rating: 4.0, mapsUrl: "https://www.google.com/maps?q=Raoum+Inn+Hail" },
+      { name: { ar: "فندق جبال أجا حائل", en: "Jebal Al-Aja Hotel Hail" }, desc: { ar: "إقامة متميزة بإطلالات ساحرة على جبال أجا والحدائق المحيطة.", en: "Charming hotel with scenic views of the Aja Mountains and city parks." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Jebal+Al-Aja+Hotel+Hail" },
+      { name: { ar: "طرف حائل للشقق الفندقية", en: "Taraf Hail Hotel Apartments" }, desc: { ar: "شقق فندقية حديثة ونظيفة بالقرب من طريق الملك فهد وسوق برزان.", en: "Clean modern hotel apartments located close to King Fahd Road." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Taraf+Hail+Hotel+Apartments" },
+    ],
+    gyms: [
+      {
+        name: { ar: "فيتنس تايم لاديز حائل", en: "Fitness Time Ladies Hail" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "فرع نسائي متكامل يضم مسابح وأجهزة لياقة بدنية وحصص تدريب جماعية.", en: "Dedicated ladies gym branch featuring modern equipment, pools, and fitness classes." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Ladies+Hail"
+      },
+      {
+        name: { ar: "نادي لياقتي نسائي حائل", en: "Liyaqati Fitness Ladies Hail" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "صالة رياضية نسائية توفر أحدث أجهزة اللياقة البدنية والتمارين السويدية.", en: "Modern women's health club offering cardio and group exercise classes." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Liyaqati+Fitness+Ladies+Hail"
+      },
+      {
+        name: { ar: "فيتنس تايم برو حائل", en: "Fitness Time Pro Hail" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "أكبر نادي رياضي مخصص للرجال في حائل يضم مسابح وصالات حديد متطورة.", en: "Hail's largest men's gym featuring swimming pools and advanced strength zones." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Pro+Hail"
+      },
+      {
+        name: { ar: "بودي ماسترز حائل", en: "Body Masters Hail" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "نادي رياضي رجالي راقٍ يضم أحدث المعدات الرياضية ومدربين محترفين.", en: "Upscale men's sports club with state-of-the-art strength & cardio equipment." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Body+Masters+Hail"
+      },
+      {
+        name: { ar: "نادي تالين الرياضي حائل", en: "Taleen Sports Club Hail" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "صالة رياضية محترفة للياقة القوة البدنية وكمال الأجسام في حائل.", en: "Professional bodybuilding and fitness gym with specialized lifting gear." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Taleen+Sports+Club+Hail"
+      }
+    ],
+  },
+  {
+    id: "madinah",
+    name: { ar: "المدينة المنوّرة", en: "Madinah" },
+    tagline: { ar: "مدينة التاريخ والنخيل", en: "City of history and palms" },
+    intro: { ar: "مدينة عريقة بمعالم تاريخية وإسلامية ومزارع نخيل ممتدة.", en: "A historic city of Islamic landmarks and vast palm groves." },
+    theme: { hero1: "#1C5344", hero2: "#10271F", bg: "#F4F1E6", surface: "#FFFFFF", surface2: "#ECE7D6", text: "#182A22", muted: "#5A6558", accent: "#1F5D4C", accentSoft: "#C6A24E", line: "#E2DCC8" },
+    places: [
+      { name: { ar: "المسجد النبوي", en: "The Prophet's Mosque" }, tag: { ar: "معلم", en: "Landmark" }, desc: { ar: "أحد أعظم المعالم الإسلامية في العالم.", en: "One of the greatest Islamic landmarks." },
+        info: { ar: "يُعد من أعظم المعالم الإسلامية في العالم، والدخول إليه مجاني لجميع الزوار المسلمين دون تذاكر. منذ ٢٠٢٥ أصبح حجز تصريح مسبق عبر تطبيق نُسُك إلزاميًا لزيارة الروضة الشريفة، مع أوقات مخصصة للرجال على مدار اليوم وللنساء بعد الفجر حتى ١١ص وبعد العشاء حتى ٢ فجرًا.", en: "One of the world's greatest Islamic landmarks, free to enter for all Muslim visitors with no ticket required. Since 2025, a permit booked in advance through the Nusuk app is required to visit the Rawdah, with men's slots available throughout the day and women's slots after Fajr until 11 AM and after Isha until 2 AM." },
+        hours: { ar: "مفتوح ٢٤ ساعة طوال العام", en: "Open 24 hours year-round" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Al-Masjid+an-Nabawi+Madinah",
+        image: "photos/MADINAH/The Prophet's Mosque/tws-at-almsjd-alnbwy-br-altarykh.jpg",
+        gallery: ["photos/MADINAH/The Prophet's Mosque/ad6cc935567aa7210b469eba25882c02.webp", "photos/MADINAH/The Prophet's Mosque/800px-Medina_Piazza_Umbrella.jpg", "photos/MADINAH/The Prophet's Mosque/images.jpg"] },
+      { name: { ar: "جبل أُحُد", en: "Mount Uhud" }, tag: { ar: "تاريخ", en: "History" }, desc: { ar: "جبل ذو مكانة تاريخية بارزة.", en: "A mountain of major historical significance." },
+        info: { ar: "أمر النبي ﷺ الرماة بالتمركز على هذا الجبل خلال غزوة أُحد لحماية المسلمين من هجوم مباغت، لكن مغادرتهم المبكرة لمواقعهم غيّرت مجرى المعركة. تضم المنطقة مقبرة الشهداء التي تحتضن رفات ٧٠ من الصحابة، من بينهم حمزة بن عبدالمطلب، وتستغرق مسيرة صعود جبل الرماة نحو ٢٠-٤٠ دقيقة.", en: "The Prophet ﷺ ordered archers to hold this hill during the Battle of Uhud to guard against a flanking attack, but their early departure from their post changed the battle's course. The site includes the Martyrs' Cemetery, resting place of 70 companions including Hamza ibn Abdulmuttalib, and the climb up Archers' Hill takes roughly 20–40 minutes." },
+        hours: { ar: "مفتوح ٢٤ ساعة، الدخول مجاني؛ يُفضّل الصباح الباكر أو العصر لتجنّب الحر", en: "Open 24 hours, free entry; early morning or late afternoon is best to avoid the heat" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Mount+Uhud+Madinah",
+        image: "photos/MADINAH/Mount Uhud/Mount_Uhud.jpg",
+        gallery: ["photos/MADINAH/Mount Uhud/AY1MAN09BNEW-1_2.jpg", "photos/MADINAH/Mount Uhud/images.jpg"] },
+      { name: { ar: "مزارع النخيل", en: "Date palm farms" }, tag: { ar: "طبيعة", en: "Nature" }, desc: { ar: "واحات نخيل وتمور شهيرة.", en: "Palm oases and famous dates." },
+        info: { ar: "تحيط بالمدينة مزارع نخيل شهيرة مثل مزرعة العجوة، وحديقة سلمان الفارسي القريبة من مسجد قباء حيث غرس النبي ﷺ ٣٠٠ نخلة بنفسه لعتق سلمان الفارسي من الرق. تقدّم بعض المزارع جولات إرشادية وتذوّقًا لأنواع التمور كالعجوة والصفري.", en: "Famous palm farms ring the city, including Ajwa Farm and the Garden of Salman al-Farsi near Quba Mosque, where the Prophet ﷺ personally planted 300 palm trees to secure Salman al-Farsi's freedom from slavery. Some farms offer guided tours and tastings of varieties like Ajwa and Safri dates." },
+        hours: { ar: "أغلب المزارع تستقبل زوارًا صباحًا وعصرًا (يُفضّل الحجز المسبق للجولات)", en: "Most farms welcome visitors in the morning and late afternoon (booking tours ahead is recommended)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Date+Palm+Farms+Madinah",
+        image: "photos/MADINAH/Date Palm Farms/89787.webp",
+        gallery: ["photos/MADINAH/Date Palm Farms/AY1MAN13C_3_356848656.jpg"] },
+      { name: { ar: "متحف دار المدينة", en: "Dar Al-Madinah Museum" }, tag: { ar: "ثقافة", en: "Culture" }, desc: { ar: "متحف خاص يروي تاريخ المدينة المنورة عبر أكثر من ٢٠٠٠ قطعة.", en: "A private museum tracing Madinah's history through 2,000+ artifacts." },
+        info: { ar: "أسسه عبدالعزيز بن عبدالرحمن كعكي، ويضم ثلاث قاعات تغطي تاريخ المدينة العمراني وقصة الإسلام وسيرة النبي ﷺ، إضافة إلى نموذج يوضّح تطوّر المسجد النبوي من بيت بسيط إلى صورته الحالية.", en: "Founded by Abdul-Aziz bin Abdul-Rahman Kaki, it has three halls covering Madinah's urban history, the story of Islam, and the Prophet's ﷺ life, plus a model showing how the Prophet's Mosque evolved from a simple house to its current form." },
+        hours: { ar: "السبت–الخميس ١١ص–٦م (مغلق الجمعة)", en: "Sat–Thu 11 AM–6 PM (closed Fridays)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Dar+Al-Madinah+Museum",
+        image: "photos/MADINAH/متحف دار المدينة/26122023020905333.webp",
+        gallery: ["photos/MADINAH/متحف دار المدينة/images.jpg"] },
+    ],
+    food: [
+      { name: { ar: "مطعم أبو زيد", en: "Abu Zaid Restaurant" }, kind: "local", desc: { ar: "من أشهر مطاعم الغداء الشعبي في المدينة، يقدّم المطبق والفول والعريكة بأسعار اقتصادية.", en: "One of Madinah's most popular lunch spots, known for Mutabbaq, foul, and Areeka at affordable prices." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Abu+Zaid+Restaurant+Madinah" },
+      { name: { ar: "مطعم بيروتي", en: "Beiruti Restaurant" }, kind: "intl", desc: { ar: "خيار مفضل لعشاق المطبخ اللبناني بمشويات ومقبلات شامية مميزة.", en: "A favorite for Lebanese cuisine, known for its grills and Levantine appetizers." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Beiruti+Restaurant+Madinah" },
+      { name: { ar: "مطعم ستيك هاوس", en: "Steak House" }, kind: "intl", desc: { ar: "علامة بارزة لعشاق اللحوم والستيك الفاخر بأجواء راقية.", en: "A standout spot for premium steaks and meats in an upscale setting." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Steak+House+Restaurant+Madinah" },
+      { name: { ar: "مطعم أرابيسك", en: "Arabesque Restaurant" }, kind: "intl", desc: { ar: "مطعم متنوع يقدّم أطباقًا عالمية متعددة الجنسيات.", en: "A diverse restaurant serving a wide range of international dishes." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Arabesque+Restaurant+Madinah" },
+      { name: { ar: "كوشتا برجر شوران", en: "Koshta Burger Shawran" }, kind: "intl", desc: { ar: "من أشهر مطاعم البرغر والوجبات السريعة في المدينة المنورة.", en: "One of Madinah's most popular burger and fast-food spots." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Koshta+Burger+Shawran+Madinah" },
+    ],
+    hotels: [
+      { name: { ar: "بولمان زمزم المدينة", en: "Pullman Zamzam Madina" }, desc: { ar: "فندق ٥ نجوم على بعد خطوات من المسجد النبوي، من أكثر الفنادق شعبية بالمنطقة المركزية.", en: "A 5-star hotel just steps from the Prophet's Mosque, one of the most popular hotels in the central area." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Pullman+Zamzam+Madina" },
+      { name: { ar: "مدينة هيلتون", en: "Madinah Hilton" }, desc: { ar: "فندق قريب جدًا من الحرم النبوي الشريف.", en: "A hotel very close to the Prophet's Mosque." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Madinah+Hilton" },
+      { name: { ar: "سوفيتيل شهد المدينة", en: "Sofitel Shahd Al Madinah" }, desc: { ar: "فندق فاخر صديق للبيئة قريب من الحرم، يناسب العائلات.", en: "A luxurious, eco-certified hotel near the Haram, well suited for families." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Sofitel+Shahd+Al+Madinah" },
+      { name: { ar: "أنوار المدينة موفنبيك", en: "Anwar Al Madinah Movenpick Hotel" }, desc: { ar: "فندق ٥ نجوم على بعد دقيقتين من المسجد النبوي مع إطلالات بانورامية عليه.", en: "A 5-star hotel just 2 minutes from the Prophet's Mosque with panoramic mosque views." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Anwar+Al+Madinah+Movenpick+Hotel" },
+      { name: { ar: "دار الإيمان إنتركونتيننتال", en: "Dar Al Iman InterContinental" }, desc: { ar: "يقع مباشرة بجوار ساحة المسجد النبوي الشريف.", en: "Located directly adjacent to the Prophet's Mosque plaza." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Dar+Al+Iman+InterContinental+Madinah" },
+      { name: { ar: "إيلاف طيبة", en: "Elaf Taiba" }, desc: { ar: "على بُعد دقائق سيرًا من الحرم، مباشرة أمام المسجد النبوي.", en: "Just a few minutes' walk from the Haram, right in front of the Prophet's Mosque." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Elaf+Taiba+Madinah" },
+    ],
+    gyms: [
+      {
+        name: { ar: "فيتنس تايم لاديز - حي العقول", en: "Fitness Time Ladies Al Aqool" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "فرع نسائي متكامل يضم أجهزة لياقة بدنية وحصص تدريب جماعية.", en: "Dedicated ladies gym branch featuring modern equipment and group fitness classes." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Ladies+Al+Aqool+Madinah"
+      },
+      {
+        name: { ar: "فيتنس تايم - العزيزية", en: "Fitness Time Al Azizah" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "نادٍ رياضي رجالي بأجهزة كارديو وحديد حديثة في حي العزيزية.", en: "A men's gym with modern cardio and strength equipment in Al Azizah district." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Al+Azizah+Madinah"
+      },
+      {
+        name: { ar: "فيتنس تايم برو - العزيزية", en: "Fitness Time Pro Al Aziziyyah" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "فرع برو رجالي يضم صالات حديد متطورة ومدربين محترفين.", en: "A men's Pro branch featuring advanced strength zones and professional trainers." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Pro+Al+Aziziyyah+Madinah"
+      },
+      {
+        name: { ar: "فيتنس تايم - العين", en: "Fitness Time Al Ihn" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "نادٍ رياضي رجالي على طريق الدائري بأجهزة لياقة متكاملة.", en: "A men's gym on the ring road with a full range of fitness equipment." },
+        rating: 4.2,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Al+Ihn+Madinah"
+      },
+    ],
+  },
+  {
+    id: "eastern",
+    name: { ar: "المنطقة الشرقية", en: "Eastern Province" },
+    tagline: { ar: "ساحل الخليج واللؤلؤ", en: "Gulf coast and pearls" },
+    intro: { ar: "منطقة على ساحل الخليج العربي، بواحة الأحساء والمدن الحديثة وتراث اللؤلؤ.", en: "A Gulf-coast region with Al-Ahsa Oasis, modern cities, and pearling heritage." },
+    theme: { hero1: "#1C5570", hero2: "#0E2A3A", bg: "#EEF3F5", surface: "#FFFFFF", surface2: "#E1EAEE", text: "#12262E", muted: "#4E626B", accent: "#1F5E7A", accentSoft: "#4F9DB0", line: "#D7E3E7" },
+    places: [
+      { name: { ar: "واحة الأحساء", en: "Al-Ahsa Oasis" }, tag: { ar: "تراث عالمي", en: "UNESCO" }, desc: { ar: "أكبر واحة نخيل في العالم، مدرجة باليونسكو.", en: "The world's largest oasis, UNESCO-listed." },
+        info: { ar: "تضم واحة الأحساء ١٢ موقعًا مدرجًا باليونسكو، بينها بساتين النخيل وقنوات ري تقليدية (الأفلاج) وأزقة طينية وينابيع حارة وقلاع ومراكز حضرية وموقع مسجد جواثا وبحيرة الأصفر. تُعد أكبر واحة نخيل في العالم وتستقطب جولات يومية تبدأ الساعة ١٠ص شتاءً و٤م صيفًا لتجنّب الحر.", en: "Al-Ahsa Oasis comprises 12 UNESCO-listed locations, including palm groves, traditional irrigation canals (aflaj), mud-brick lanes, hot springs, castles, urban centers, the Jawatha Mosque site, and Al-Asfar Lake. It's the world's largest palm oasis, with daily tours typically starting at 10 AM in winter and 4 PM in summer to avoid the heat." },
+        hours: { ar: "جولات يومية تبدأ ١٠ص شتاءً / ٤م صيفًا", en: "Daily tours typically start 10 AM in winter, 4 PM in summer" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Al-Ahsa+Oasis",
+        image: "photos/EASTERN PROVINCE/Al-Ahsa Oasis/alahsa-oasis.jpg",
+        gallery: ["photos/EASTERN PROVINCE/Al-Ahsa Oasis/site_1563_0019-594-0-20200605160540.jpg"] },
+      { name: { ar: "كورنيش الخبر", en: "Khobar Corniche" }, tag: { ar: "بحر", en: "Sea" }, desc: { ar: "واجهة بحرية على الخليج العربي.", en: "A promenade on the Arabian Gulf." },
+        info: { ar: "ينقسم الكورنيش إلى قسمين شمالي وجنوبي، ويضم ممرات مشاة ودراجات ومساحات خضراء ومناطق ألعاب للأطفال ونوافير وميادين، إلى جانب مطاعم ومقاهٍ مطلة على الخليج العربي. يستضيف فعاليات موسمية كمهرجان نسيم الخبر على الشاطئ الرملي.", en: "The Corniche splits into northern and southern sections, with walking and cycling paths, green spaces, kids' play areas, fountains, plazas, and Gulf-view restaurants and cafes. It hosts seasonal events like the Khobar Breeze Festival on the sandy beach." },
+        hours: { ar: "مفتوح على مدار الساعة؛ ساعات المطاعم والمقاهي تختلف", en: "Open 24/7; restaurant and cafe hours vary" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Khobar+Corniche",
+        image: "photos/EASTERN PROVINCE/Khobar Corniche/2678522.jpg",
+        gallery: ["photos/EASTERN PROVINCE/Khobar Corniche/khobar-corniche.jpg", "photos/EASTERN PROVINCE/Khobar Corniche/images.jpg"] },
+      { name: { ar: "جبل القارة", en: "Jabal Al-Qarah" }, tag: { ar: "طبيعة", en: "Nature" }, desc: { ar: "كهوف وتكوينات صخرية في الأحساء.", en: "Caves and rock formations in Al-Ahsa." },
+        info: { ar: "يُعرف أيضًا بجبل الشعبة، ويضم كهوفًا وممرات صخرية طبيعية تشكّلت عبر ملايين السنين، مع مقاهٍ ومحال صغيرة عند نقطة الاستقبال. يُنصح بزيارته قرب غروب الشمس نحو الساعة ٥ عصرًا للاستمتاع بالمنظر نهارًا وليلًا معًا.", en: "Also known as Jabal Al-Sha'ban, it features natural caves and rock passages formed over millions of years, with cafes and small shops near the reception area. Visiting around 5 PM near sunset lets you experience both the daytime and nighttime views." },
+        hours: { ar: "يوميًا ٨ص–١١م، تذكرة الدخول ٥٠ ريالًا", en: "Daily 8 AM–11 PM, entry ticket 50 SAR" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jabal+Al-Qarah+Al-Ahsa",
+        image: "photos/EASTERN PROVINCE/Jabal Al-Qarah/qarah-mountain-six_crop-760x570.webp",
+        gallery: ["photos/EASTERN PROVINCE/Jabal Al-Qarah/images (1).jpg", "photos/EASTERN PROVINCE/Jabal Al-Qarah/images.jpg"] },
+      { name: { ar: "جزيرة المرجان", en: "Marjan Island" }, tag: { ar: "عائلي", en: "Family" }, desc: { ar: "جزيرة ترفيهية في الخبر.", en: "A leisure island in Khobar." },
+        info: { ar: "تبعد نحو ١٣ كم عن الدمام ويربطها جسر بالمدينة، وتشتهر بشواطئها الرملية البيضاء ومياهها الصافية. تضم حديقة حيوان جزيرة كبيرة تحتضن طيورًا وحيوانات نادرة، وملعب غولف، وأنشطة كركوب الدراجات المائية والتجديف، إضافة لحدائق ومناطق ألعاب للأطفال. الدخول مجاني.", en: "About 13 km from Dammam and connected by a bridge, the island is known for its white sandy beaches and clear waters. It has a large island zoo with exotic birds and animals, a golf course, jet skiing and paddleboating, plus parks and children's play areas. Entry is free." },
+        hours: { ar: "لا توجد ساعات رسمية مؤكدة؛ يُفضّل الزيارة شتاءً (نوفمبر–فبراير)", en: "No confirmed official hours; winter (Nov–Feb) is the best time to visit" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Marjan+Island+Dammam",
+        image: "photos/EASTERN PROVINCE/Marjan Island/Aerial_View_Al_Marjan_Island.jpg",
+        gallery: ["photos/EASTERN PROVINCE/Marjan Island/تعرف-أكثر-على-جزيرة-المرجان-واحدة-من-أجمل-معالم-السعودية.jpg", "photos/EASTERN PROVINCE/Marjan Island/images.jpg"] },
+    ],
+    food: [
+      { name: { ar: "مطعم بيت مسك الخبر", en: "Beit Misk Al Khobar" }, kind: "intl", desc: { ar: "مطعم لبناني راقٍ بوجبات إفطار وغداء فاخرة وإطلالة جميلة بالخبر.", en: "Upscale Lebanese restaurant serving authentic Mediterranean fine dining." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Beit+Misk+Al+Khobar" },
+      { name: { ar: "مطعم ماضينا للتراث الأحساء", en: "Madina Heritage Restaurant Al Ahsa" }, kind: "local", desc: { ar: "يقدم المأكولات الحساوية والتراثية كالأرز الحساوي والمفطح في أجواء شعبية.", en: "Authentic Al-Ahsa traditional food serving Hasawi red rice and local feasts." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Madina+Heritage+Restaurant+Al+Ahsa" },
+      { name: { ar: "مطعم القرية الشعبية الدمام", en: "Heritage Village Dammam" }, kind: "local", desc: { ar: "متحف ومطعم تراثي ضخم يقدم أشهى الأطباق السعودية الشعبية بالشرقية.", en: "Massive heritage museum and traditional Saudi dining destination in Dammam." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Heritage+Village+Dammam" },
+      { name: { ar: "مطعم النوخذة الشرقية", en: "Al Nokhada Seafood Al Khobar" }, kind: "local", desc: { ar: "متخصص في إعداد وتجهيز أفضل أنواع الأسماك والروبيان الطازج بالشرقية.", en: "Renowned Gulf seafood restaurant specializing in fresh fish & shrimp." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Al+Nokhada+Seafood+Al+Khobar" },
+      { name: { ar: "مطعم السنبوك الخبر", en: "Al Sanbook Restaurant Al Khobar" }, kind: "intl", desc: { ar: "مطعم بحري فاخر نخبوي يطل مباشرة على كورنيش الخبر.", en: "Elite fine dining seafood restaurant directly overlooking Khobar Corniche." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=Al+Sanbook+Restaurant+Al+Khobar" },
+      { name: { ar: "مطعم ستيك هاوس الخبر", en: "Steak House Al Khobar" }, kind: "intl", desc: { ar: "من أشهر المطاعم العالمية للستيك والشوربات والسلاطات بالمنطقة الشرقية.", en: "Famous international steakhouse serving premium steaks, soups, and salad bar." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Steak+House+Al+Khobar" },
+      { name: { ar: "مطعم فطور فارس الخبر", en: "Fatoor Faris Al Khobar" }, kind: "local", desc: { ar: "وجهة إفطار سعودية عصرية متخصصة في الأطباق الشعبية والمشروبات.", en: "Popular modern Saudi breakfast destination serving traditional morning dishes." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Fatoor+Faris+Al+Khobar" },
+      { name: { ar: "مطعم الرومانسية الخبر", en: "Al-Romansiah Restaurant Al Khobar" }, kind: "local", desc: { ar: "فرع متميز لأشهى أطباق المندي والكبسة السعودية والولائم بالخبر.", en: "Leading Saudi dining spot famous for Kabsa, Mandi, and traditional feasts." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Al+Romansiah+Restaurant+Al+Khobar" },
+    ],
+    hotels: [
+      { name: { ar: "فندق كمبينسكي العثمان الخبر", en: "Kempinski Al Othman Hotel Al Khobar" }, desc: { ar: "فندق ٥ نجوم فاخر يقع بين الخبر والدمام يوفر أجنحة ملكية وسبا متكامل.", en: "5-star luxury hotel between Khobar and Dammam featuring lavish suites and spa." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=Kempinski+Al+Othman+Hotel+Al+Khobar" },
+      { name: { ar: "جراند حياة الخبر والوحدات السكنية", en: "Grand Hyatt Al Khobar Hotel and Residences" }, desc: { ar: "فندق فخم يقع بالقرب من الراشد مول بتصميم عصري وأرقى مرافق الضيافة.", en: "Luxury hotel connected to Al Rashid Mall offering modern suites and fine dining." }, rating: 4.7, mapsUrl: "https://www.google.com/maps?q=Grand+Hyatt+Al+Khobar" },
+      { name: { ar: "فندق إنتركونتيننتال الخبر", en: "InterContinental Al Khobar" }, desc: { ar: "فندق راقٍ في قلب الخبر يضم مطاعم عالمية ومسبحًا مكشوفًا ومركز أعمال.", en: "Upscale 5-star hotel in central Khobar featuring fine dining and outdoor pool." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=InterContinental+Al+Khobar" },
+      { name: { ar: "فندق موفنبيك الخبر", en: "Movenpick Hotel Al Khobar" }, desc: { ar: "فندق حديث يطل على الخليج العربي على طريق الأمير تركي بالخبر.", en: "Modern luxury hotel located on Prince Turki Highway with Gulf views." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Movenpick+Hotel+Al+Khobar" },
+      { name: { ar: "فندق راديسون بلو الظهران", en: "Radisson Blu Hotel, Dhahran" }, desc: { ar: "يقع بالقرب من أرامكو السعودية ومجمع الظهران بإقامة مريحة وخدمات ممتازة.", en: "Conveniently located near Saudi Aramco and Mall of Dhahran." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Radisson+Blu+Hotel+Dhahran" },
+      { name: { ar: "فندق كارلتون المعيبد الدمام", en: "Carlton Al Moaibed Hotel Dammam" }, desc: { ar: "فندق عريق يوفر مرافق رياضية ممتازة وأجواء هادئة بين الدمام والخبر.", en: "Classic hotel providing extensive sports facilities, gardens, and spa." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Carlton+Al+Moaibed+Hotel" },
+      { name: { ar: "شيراتون الدمام ومركز المؤتمرات", en: "Sheraton Dammam Hotel & Convention Centre" }, desc: { ar: "فندق ٥ نجوم يقع في قلب الدمام بالقرب من الشاطئ والمركز التجاري.", en: "5-star luxury hotel in central Dammam close to the Corniche and business district." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Sheraton+Dammam+Hotel" },
+      { name: { ar: "فندق إنتركونتيننتال الأحساء", en: "InterContinental Al Ahsa" }, desc: { ar: "قصر فندقي مستوحى من القلاع التاريخية يحيط به أرق الواحات بالنخيل.", en: "Castle-inspired luxury hotel surrounded by Al-Ahsa palm oases." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=InterContinental+Al+Ahsa" },
+      { name: { ar: "فندق سموير الأحساء", en: "Somewhere Hotel Al Ahsa" }, desc: { ar: "فندق بوتيك حديث وأنيق بقلب الأحساء بمطاعم ومسبح ومرافق متطورة.", en: "Stylish modern boutique hotel featuring upscale dining and pool in Al-Ahsa." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Somewhere+Hotel+Al+Ahsa" },
+      { name: { ar: "منتجع شاطئ الدانة نصف القمر", en: "Dana Beach Resort Half Moon Bay" }, desc: { ar: "منتجع فاخر على شاطئ نصف القمر يوفر شاليهات خاصة ومسطحات مائية للأطفال.", en: "Premier beachfront resort on Half Moon Bay offering private villas and waterpark." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Dana+Beach+Resort+Half+Moon+Bay" },
+    ],
+    gyms: [
+      {
+        name: { ar: "فيتنس تايم لاديز الخبر", en: "Fitness Time Ladies Al Khobar" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "فرع نسائي متكامل يضم مسابح وأجهزة لياقة بدنية وحصص تدريب جماعية.", en: "Dedicated ladies gym branch featuring modern equipment, pools, and fitness classes." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Ladies+Al+Khobar"
+      },
+      {
+        name: { ar: "نادي نيويو نسائي الدمام", en: "NuYu Fitness Ladies Dammam" },
+        tag: { ar: "نسائي ♀", en: "Ladies ♀" },
+        desc: { ar: "صالة رياضية نسائية حصرية توفر أحدث أجهزة اللياقة البدنية والتمارين الجماعية.", en: "Exclusive women's fitness center with top strength equipment and group classes." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=NuYu+Fitness+Ladies+Dammam"
+      },
+      {
+        name: { ar: "فيتنس تايم برو الدمام", en: "Fitness Time Pro Dammam" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "أكبر نادي رياضي مخصص للرجال بالدمام بمسابح وصالات حديد متطورة.", en: "Dammam's largest men's gym featuring swimming pools and advanced strength zones." },
+        rating: 4.4,
+        mapsUrl: "https://www.google.com/maps?q=Fitness+Time+Pro+Dammam"
+      },
+      {
+        name: { ar: "جولدز جيم الخبر", en: "Gold's Gym Al Khobar" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "فرع عالمي محترف متكامل لكمال الأجسام والقوة البدنية بالخبر.", en: "World-renowned bodybuilding and fitness gym with dedicated heavy lifting zones." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Gold%27s+Gym+Al+Khobar"
+      },
+      {
+        name: { ar: "بودي ماسترز الظهران", en: "Body Masters Dhahran" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "نادي رياضي رجالي راقٍ يضم أحدث المعدات الرياضية ومدربين معتمدين.", en: "Upscale men's sports club with state-of-the-art strength & cardio equipment." },
+        rating: 4.3,
+        mapsUrl: "https://www.google.com/maps?q=Body+Masters+Dhahran"
+      }
+    ],
+  },
+  {
+    id: "diriyah",
+    name: { ar: "الدرعية", en: "Diriyah" },
+    tagline: { ar: "مهد الدولة السعودية", en: "Cradle of the Saudi state" },
+    intro: { ar: "العاصمة الأولى للدولة السعودية بحي الطريف الطيني التاريخي.", en: "The first Saudi capital, home to the historic mud-brick At-Turaif." },
+    theme: { hero1: "#7A4E24", hero2: "#33220F", bg: "#F6EEE1", surface: "#FFFFFF", surface2: "#EEE3D1", text: "#2A1E12", muted: "#6B5942", accent: "#8A5A2B", accentSoft: "#C99A5B", line: "#E6D9C2" },
+    places: [
+      { name: { ar: "حي الطريف", en: "At-Turaif District" }, tag: { ar: "تراث عالمي", en: "UNESCO" }, desc: { ar: "مدرج باليونسكو بعمارته الطينية النجدية.", en: "UNESCO-listed Najdi mud architecture." },
+        info: { ar: "أُدرج حي الطريف باليونسكو عام ٢٠١٠، وكان مقر إمارة الدرعية ومهد الدولة السعودية الأولى (١٧٢٧–١٨١٨). يضم قصر سلوى وقصورًا ومساجد طينية مرممة بالطراز النجدي، ومتاحف مصغّرة تروي قصة تأسيس الدولة السعودية، مع إطلالات على وادي حنيفة تتزيّن بإضاءة ليلية مميزة.", en: "At-Turaif was inscribed by UNESCO in 2010, having served as the seat of the Emirate of Diriyah and birthplace of the First Saudi State (1727–1818). It includes Salwa Palace and restored Najdi mud-brick palaces and mosques, plus small museums recounting the founding story of the Saudi state, with views over Wadi Hanifah lit dramatically at night." },
+        hours: { ar: "تختلف الساعات موسميًا، غالبًا من ١٠ص حتى منتصف الليل أو الواحدة فجرًا؛ تذكرة الدخول (نحو ١٠٠ ريال) مطلوبة عادة بعد ٤ عصرًا فقط", en: "Hours vary seasonally, generally 10 AM to midnight or 1 AM; an entry ticket (~100 SAR) is typically only required after 4 PM" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=At-Turaif+District+Diriyah",
+        bookingUrl: "https://www.diriyah.sa/en/at-turaif",
+        image: "photos/DIRIYAH/At-Turaif District/At-Turaif_District.jpg",
+        gallery: ["photos/DIRIYAH/At-Turaif District/353a39e1ee333.jpg", "photos/DIRIYAH/At-Turaif District/727045093b6a-87097.jpg", "photos/DIRIYAH/At-Turaif District/images (1).jpg", "photos/DIRIYAH/At-Turaif District/images.jpg"] },
+      { name: { ar: "وادي حنيفة", en: "Wadi Hanifah" }, tag: { ar: "طبيعة", en: "Nature" }, desc: { ar: "وادٍ أخضر يحاذي الدرعية.", en: "A green valley beside Diriyah." },
+        info: { ar: "يمتد الوادي على طول ١٣.٤ كم من سد العلب شمالًا حتى طريق جدة جنوبًا، مارًا بمنطقة بوابة الدرعية، ويُعد أطول مسار رياضي غير معبّد متواصل في الرياض، بمسارات مخصصة للمشي والدراجات والفروسية، إضافة لفرص التصوير والتنزه ومراقبة الطيور وحتى الصيد والتجديف في بعض النقاط.", en: "The valley stretches 13.4 km from Al-Olab Dam in the north to Jeddah Road in the south, passing through the Diriyah Gate development, and is the longest continuous off-road exercise route in Riyadh, with dedicated walking, cycling, and equestrian trails, plus opportunities for photography, picnicking, birdwatching, and even fishing or kayaking at some points." },
+        hours: { ar: "مفتوح ٢٤ ساعة، الدخول مجاني؛ يُفضّل الزيارة نهارًا لسلامة المسارات، ومن نوفمبر حتى أبريل لأجواء الغروب", en: "Open 24 hours, free entry; daytime visits are safest on the trails, and Nov–Apr offers the best sunset views" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Wadi+Hanifah+Diriyah",
+        image: "photos/DIRIYAH/Wadi Hanifah/wadi-hanifa-new_crop-760x570.webp",
+        gallery: ["photos/DIRIYAH/Wadi Hanifah/16.webp"] },
+      { name: { ar: "البجيري", en: "Bujairi Terrace" }, tag: { ar: "تجربة", en: "Dining" }, desc: { ar: "واجهة مطاعم تطل على الطريف.", en: "A dining terrace facing At-Turaif." },
+        info: { ar: "واجهة مطاعم راقية تطل مباشرة على حي الطريف التاريخي، وتضم أكثر من ٢٠ مطعمًا ومقهى عالميًا ومحليًا. تتيح تذكرة \"دِرعية باس\" الدخول لكل من البجيري وحي الطريف معًا، وتبلغ أوجها الحيوي بين الساعة ٧ و١١ مساءً.", en: "An upscale dining terrace directly facing the historic At-Turaif District, with 20+ international and local restaurants and cafes. The \"Diriyah Pass\" ticket covers entry to both Bujairi Terrace and At-Turaif, and the terrace is liveliest between 7 and 11 PM." },
+        hours: { ar: "عمومًا السبت–الثلاثاء ٩ص–١٢ص، الأربعاء–الجمعة ٩ص–١م؛ ساعات كل مطعم تختلف (أغلبها من ٤ عصرًا)", en: "Generally Sat–Tue 9 AM–midnight, Wed–Fri 9 AM–1 AM; individual restaurant hours vary (most from 4 PM onward)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Bujairi+Terrace+Diriyah",
+        bookingUrl: "https://www.diriyah.sa/en/bujairi-terrace",
+        image: "photos/DIRIYAH/Bujairi Terrace/الرئيسة_8.jpg",
+        gallery: ["photos/DIRIYAH/Bujairi Terrace/2170267.webp", "photos/DIRIYAH/Bujairi Terrace/7e0511d7e11f01d9400343468e0d4815566.png", "photos/DIRIYAH/Bujairi Terrace/dfcd99c30732-174691.jpg"] },
+      { name: { ar: "السمحانية", en: "Al-Samhaniyah" }, tag: { ar: "تراث", en: "Heritage" }, desc: { ar: "حي تراثي نجدي أُعيد إحياؤه بمقاهٍ ووجهات ثقافية.", en: "A revived Najdi heritage district with cafes and cultural spots." },
+        info: { ar: "يضم الحي ٣٦ مبنى تراثيًا أُعيد توظيفها كمقاهٍ ووجهات سياحية بطابع نجدي أصيل، ومن أبرز معالمه مسجد سمحان وبوابة سمحان التي تمثّل المدخل الشرقي التاريخي للدرعية. شكّل الحي خط الدفاع الأول عن الدولة السعودية الأولى، ويستضيف اليوم ورشًا ثقافية للتعريف بتاريخ الدرعية وتراثها.", en: "The district features 36 heritage buildings repurposed as cafes and tourist spots with an authentic Najdi character, with Samhan Mosque and Samhan Gate — the historic eastern entrance to Diriyah — among its landmarks. It once formed the first line of defense for the First Saudi State, and today hosts cultural workshops introducing visitors to Diriyah's history and heritage." },
+        hours: { ar: "تتبع أوقات مقاهي ومحال الحي، غالبًا من العصر حتى المساء", en: "Follows the district's cafes and shops, typically afternoon through evening" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Al-Samhaniyah+Diriyah",
+        image: "photos/DIRIYAH/السمحانية/al-samhaniya-diriyah_crop-760x570.webp",
+        gallery: ["photos/DIRIYAH/السمحانية/al-samhaniya_crop-760x570.webp", "photos/DIRIYAH/السمحانية/2238416-2088557629.jpeg", "photos/DIRIYAH/السمحانية/Untitled-Project-8.jpg"] },
+    ],
+    food: [
+      { name: { ar: "مطعم مأيز", en: "Maiz" }, kind: "local", desc: { ar: "تجربة سعودية غامرة تقدّم النكهات المحلية الأصيلة بأطباق مصممة بعناية ضمن قوائم مكوّنة من ٦ أو ٨ أطباق.", en: "An immersive Saudi culinary experience showcasing rich regional flavors in a curated 6- or 8-course tasting menu." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Maiz+Restaurant+Bujairi+Terrace+Diriyah" },
+      { name: { ar: "مطعم تكيّة", en: "TAKYA" }, kind: "local", desc: { ar: "أول مطعم سعودي متخصص بالمأكولات السعودية المعاصرة في البجيري.", en: "The first Saudi restaurant serving contemporary Saudi cuisine at Bujairi Terrace." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=TAKYA+Restaurant+Bujairi+Terrace+Diriyah" },
+      { name: { ar: "مطعم هاكاسان", en: "Hakkasan" }, kind: "intl", desc: { ar: "فرع من العلامة الصينية الفاخرة الحائزة على نجمة ميشلان.", en: "A branch of the Michelin-starred Cantonese fine-dining brand." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Hakkasan+Bujairi+Terrace+Diriyah" },
+      { name: { ar: "مطعم تاتيل", en: "Tatel" }, kind: "intl", desc: { ar: "مطعم إسباني-متوسطي راقٍ من العلامة العالمية الشهيرة.", en: "An upscale Spanish-Mediterranean restaurant from the renowned global brand." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Tatel+Bujairi+Terrace+Diriyah" },
+      { name: { ar: "مطعم لونغ تشيم", en: "Long Chim" }, kind: "intl", desc: { ar: "مطعم تايلندي أصيل بنكهات جنوب شرق آسيا الحارة.", en: "An authentic Thai restaurant with bold Southeast Asian flavors." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Long+Chim+Bujairi+Terrace+Diriyah" },
+      { name: { ar: "مقهى أنجلينا", en: "Angelina" }, kind: "intl", desc: { ar: "مقهى وصالة شاي فرنسية عريقة تشتهر بالشوكولاتة الساخنة والحلويات الفاخرة.", en: "A storied French tea salon and cafe famous for its hot chocolate and fine pastries." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Angelina+Bujairi+Terrace+Diriyah" },
+    ],
+    hotels: [
+      { name: { ar: "باب سمحان، فندق ذا لاكجري كولكشن", en: "Bab Samhan, A Luxury Collection Hotel" }, desc: { ar: "أول فندق افتُتح في حي الدرعية التاريخي (أواخر ٢٠٢٤)، بعمارة نجدية أصيلة و٤ مطاعم وسبا ومسبح داخلي.", en: "The first hotel to open in historic Diriyah (late 2024), with authentic Najdi architecture, 4 restaurants, a spa, and an indoor pool." }, rating: 4.7, mapsUrl: "https://www.google.com/maps?q=Bab+Samhan+Luxury+Collection+Hotel+Diriyah" },
+    ],
+    gyms: [],
+  },
+  {
+    id: "alula",
+    name: { ar: "العُلا", en: "AlUla" },
+    tagline: { ar: "متحف مفتوح على السماء", en: "An open-air museum" },
+    intro: { ar: "وادٍ من الصخور الذهبية والتاريخ النبطي وتجارب فاخرة.", en: "A valley of golden rock, Nabataean history, and refined experiences." },
+    theme: { hero1: "#9A4A2E", hero2: "#3D2A1C", bg: "#F5ECDD", surface: "#FFFFFF", surface2: "#EFE3CF", text: "#2B2118", muted: "#6B5A45", accent: "#A85436", accentSoft: "#C98B5A", line: "#E6D8C1" },
+    places: [
+      { name: { ar: "الحِجر (مدائن صالح)", en: "Hegra" }, tag: { ar: "تراث عالمي", en: "UNESCO" }, desc: { ar: "أول موقع سعودي باليونسكو، بمقابر نبطية.", en: "Saudi Arabia's first UNESCO site, Nabataean tombs." },
+        info: { ar: "أول موقع سعودي مُدرج في قائمة اليونسكو للتراث العالمي (٢٠٠٨)، ويضم أكثر من ١٠٠ مقبرة نبطية منحوتة في واجهات صخرية ضخمة، شقيقة مدينة البتراء الأردنية وعاصمتها الجنوبية الثانية. لا يمكن دخول الموقع إلا عبر جولات مرشدة (حافلة أو سيارات لاند روفر كلاسيكية)، وتنطلق من مركز وينتر بارك.", en: "Saudi Arabia's first UNESCO World Heritage Site (2008), home to over 100 monumental Nabataean tombs carved into sandstone outcrops — sister city to Jordan's Petra and its second capital. Entry is only via guided tours (coach bus or vintage Land Rover), departing from the Winter Park visitor hub." },
+        hours: { ar: "الأربعاء–السبت ٩ص–٥م تقريبًا (آخر دخول ٢م)، عبر جولات محجوزة مسبقًا فقط", en: "Roughly Wed–Sat 9 AM–5 PM (last entry 2 PM), pre-booked guided tours only" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Hegra+AlUla",
+        bookingUrl: "https://www.experiencealula.com/en/experience-alula-tickets",
+        bookingLabel: { ar: "حجز التذاكر", en: "Book Tickets" },
+        image: "photos/ALULA/Hegra/_95831569_f941d77c-aed4-43d9-af19-f43dc2c44b72.jpg",
+        gallery: ["photos/ALULA/Hegra/images (1).jpg", "photos/ALULA/Hegra/images.jpg"] },
+      { name: { ar: "جبل الفيل", en: "Elephant Rock" }, tag: { ar: "طبيعة", en: "Nature" }, desc: { ar: "تكوين صخري أيقوني.", en: "An iconic rock formation." },
+        info: { ar: "تكوين صخري طبيعي شاهق يشبه هيئة الفيل برأسه وخرطومه، يقع على بُعد ٢٠ دقيقة بالسيارة شمال شرق البلدة القديمة، ويصل ارتفاعه إلى نحو ٥٢ مترًا. الموقع مفتوح ومجاني، ويضم مقاعد ونقاط جلوس ومواقد نار حول الساحة، مع عروض طعام وإضاءة ليلية تجعله وجهة مفضلة لمشاهدة الغروب.", en: "A towering natural rock formation resembling an elephant's head and trunk, about a 20-minute drive northeast of Old Town, rising roughly 52 meters high. The site is free and open-air, with seating, fire pits, food stalls, and evening lighting that make it a favorite spot for sunset." },
+        hours: { ar: "يوميًا تقريبًا من ٤ عصرًا حتى منتصف الليل (حتى ١٢:٤٠ص خميس/جمعة)، الدخول مجاني ومواقف مجانية", en: "Roughly daily 4 PM–midnight (until 12:40 AM Thu/Fri), free entry with free parking" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Elephant+Rock+AlUla",
+        image: "photos/ALULA/Elephant Rock/d425eaf90679-87514.jpg",
+        gallery: ["photos/ALULA/Elephant Rock/images.jpg", "photos/ALULA/Elephant Rock/unnamed.webp"] },
+      { name: { ar: "بلدة العُلا القديمة", en: "AlUla Old Town" }, tag: { ar: "تراث", en: "Heritage" }, desc: { ar: "أزقة طينية تاريخية.", en: "Historic mud-brick lanes." },
+        info: { ar: "بلدة تاريخية مبنية بالطين ظلّت مأهولة لقرابة ٩٠٠ عام حتى منتصف القرن العشرين، بأزقتها الضيقة المتشابكة وأكثر من ٩٠٠ منزل طيني متلاصق. تضم اليوم سوقًا تراثيًا حيًّا للحرف اليدوية والهدايا والعصائر الطازجة، والدخول مجاني للجميع.", en: "A historic mud-brick town inhabited for roughly 900 years until the mid-20th century, with narrow winding alleys and over 900 interlocking mud houses. It now hosts a lively heritage market for handicrafts, souvenirs, and fresh juices, and entry is free for everyone." },
+        hours: { ar: "المبنى مفتوح صباحًا، لكن الحيوية والسوق تبدأ من ٣ عصرًا حتى ١١م (بعض المطاعم حتى ١ص)", en: "The site opens in the morning, but it comes alive from 3 PM–11 PM with the market (some restaurants until 1 AM)" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=AlUla+Old+Town",
+        image: "photos/ALULA/AlUla Old Town/Alula-Old-Town_New_crop-760x570.webp",
+        gallery: ["photos/ALULA/AlUla Old Town/old-town-market-street_crop-760x570.webp", "photos/ALULA/AlUla Old Town/images (1).jpg", "photos/ALULA/AlUla Old Town/images.jpg"] },
+      { name: { ar: "مرايا", en: "Maraya" }, tag: { ar: "معلم", en: "Landmark" }, desc: { ar: "أكبر مبنى مكسو بالمرايا في العالم.", en: "The world's largest mirrored building." },
+        info: { ar: "مبنى متعدد الاستخدامات مكسو بالكامل بالمرايا، يحمل رقمًا قياسيًا في موسوعة غينيس لأكبر مبنى مرآوي في العالم، ويقع في وادي عشار على بُعد نحو ٢٠ دقيقة من وسط العلا. يضم قاعة حفلات بـ٥٠٠ مقعد استضافت نجومًا عالميين مثل أندريا بوتشيلي وأليشا كيز وجون ليجند، ولا يمكن دخوله إلا عبر حدث أو جولة محجوزة مسبقًا.", en: "A multi-purpose venue fully clad in mirrored glass, a Guinness World Record holder as the largest mirrored building on Earth, located in Ashar Valley about 20 minutes from central AlUla. It houses a 500-seat auditorium that has hosted global stars like Andrea Bocelli, Alicia Keys, and John Legend, and can only be entered via a booked event or tour." },
+        hours: { ar: "لا يوجد دخول عام للمبنى إلا بحدث أو جولة محجوزة؛ يُنصح بمراجعة موقع Experience AlUla لمواعيد الفعاليات", en: "No general walk-in access — entry only via a booked event or tour; check Experience AlUla for current event dates" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Maraya+AlUla",
+        bookingUrl: "https://www.experiencealula.com/en/places-to-go/maraya",
+        bookingLabel: { ar: "التفاصيل والحجز", en: "Details & Booking" },
+        image: "photos/ALULA/Maraya/images (1).jpg",
+        gallery: ["photos/ALULA/Maraya/images.jpg", "photos/ALULA/Maraya/مسرح-مرايا-العلا-1.jpg"] },
+      { name: { ar: "متحف العُلا", en: "AlUla Museum" }, tag: { ar: "متحف", en: "Museum" }, desc: { ar: "متحف يروي أكثر من ٢٠٠ ألف عام من تاريخ المنطقة.", en: "A museum tracing over 200,000 years of the region's history." },
+        info: { ar: "تأسس المتحف عام ١٩٨٥ وافتُتح للجمهور عام ١٩٨٧، ويقع في وسط مدينة العلا. يعرض قطعًا ومعروضات تغطي رحلة العلا من الاستيطان البشري القديم عبر ممالك الأنباط والممالك القديمة وصولًا إلى العصر الإسلامي والحديث، ويُعد نقطة انطلاق جيدة لفهم عمق المنطقة التاريخي قبل زيارة مواقعها الأثرية.", en: "Established in 1985 and opened to the public in 1987, the museum sits in central AlUla city. It displays artifacts spanning AlUla's journey from ancient human settlement through the Nabataean and older kingdoms to the Islamic and modern eras, making it a good starting point before visiting the region's archaeological sites." },
+        hours: { ar: "السبت–الخميس ٩ص–٥م تقريبًا، مغلق الجمعة", en: "Roughly Sat–Thu 9 AM–5 PM, closed Fridays" },
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=AlUla+Museum",
+        image: "photos/ALULA/متحف العُلا/100-000-10-000-bc-in.jpg",
+        gallery: ["photos/ALULA/متحف العُلا/3483c0f36efe78a60c961906055523c9.jpeg", "photos/ALULA/متحف العُلا/images.jpg"] },
+    ],
+    food: [
+      { name: { ar: "مطعم مرايا سوشيال", en: "Maraya Social" }, kind: "intl", desc: { ar: "مطعم فاخر داخل مرايا بقائمة من إعداد الشيف العالمي جيسون أثيرتون.", en: "An upscale restaurant inside Maraya, with a menu by celebrated chef Jason Atherton." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Maraya+Social+AlUla" },
+      { name: { ar: "مطعم زعفران", en: "Zarnab" }, kind: "intl", desc: { ar: "قائمة مستوحاة من المطبخ التايلاندي ونكهات جنوب شرق آسيا.", en: "A menu inspired by Thai cuisine and Southeast Asian flavors." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Zarnab+Restaurant+AlUla" },
+      { name: { ar: "مطاعم قصر العلا", en: "AlUla Palace Restaurants" }, kind: "local", desc: { ar: "طابع تقليدي يقدّم الأكلات العربية والشرق أوسطية، خيار مفضّل للعوائل.", en: "A traditional venue serving Arabic and Middle Eastern dishes, a favorite for families." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=AlUla+Palace+Restaurant" },
+      { name: { ar: "مطعم سيركولو", en: "Circolo" }, kind: "intl", desc: { ar: "إطلالة على الواحة مع أطباق إيطالية ومأكولات بحرية.", en: "Overlooking the oasis, serving Italian dishes and seafood." }, rating: 4.4, mapsUrl: "https://www.google.com/maps?q=Circolo+Restaurant+AlUla" },
+      { name: { ar: "مطعم الطاهي فرش", en: "Chef Farsh" }, kind: "local", desc: { ar: "مطبخ عربي شعبي يشتهر بالشاورما والعرايس والفلافل.", en: "A popular Arabic eatery known for shawarma, arayes, and falafel." }, rating: 4.2, mapsUrl: "https://www.google.com/maps?q=Chef+Farsh+AlUla" },
+    ],
+    hotels: [
+      { name: { ar: "بانيان تري العلا", en: "Banyan Tree AlUla" }, desc: { ar: "منتجع فاخر بين صخور وادي عشار، بمسبح صخري شهير وسبا يمزج التقاليد الآسيوية والسعودية.", en: "A luxury resort amid the rocks of Ashar Valley, with a famous rock pool and a spa blending Asian and Saudi traditions." }, rating: 4.7, mapsUrl: "https://www.google.com/maps?q=Banyan+Tree+AlUla" },
+      { name: { ar: "حبيتاس العلا (كارافان)", en: "Our Habitas AlUla (Caravan)" }, desc: { ar: "منتجع بطابع أكثر انفتاحًا على الطبيعة، مبني من مواد عضوية تندمج مع وادي عشار.", en: "A nature-focused resort built from ethically-sourced materials that blend into Ashar Valley." }, rating: 4.6, mapsUrl: "https://www.google.com/maps?q=Our+Habitas+AlUla" },
+      { name: { ar: "دار تنتورة ذا هاوس هوتيل", en: "Dar Tantora The House Hotel" }, desc: { ar: "تجربة تراثية أصيلة داخل مبانٍ تاريخية مرممة في البلدة القديمة.", en: "An authentic heritage stay inside carefully restored historic buildings in Old Town." }, rating: 4.5, mapsUrl: "https://www.google.com/maps?q=Dar+Tantora+The+House+Hotel+AlUla" },
+      { name: { ar: "منتجع شادن", en: "Shaden Resort" }, desc: { ar: "منتجع عائلي بغرف متعددة التكوين ومسبح، خيار مناسب للعائلات.", en: "A family-friendly resort with varied room configurations and a pool." }, rating: 4.3, mapsUrl: "https://www.google.com/maps?q=Shaden+Resort+AlUla" },
+    ],
+    gyms: [
+      {
+        name: { ar: "بودي ماسترز العلا", en: "Body Masters AlUla" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "فرع من سلسلة بودي ماسترز الرجالية بأجهزة كارديو وحديد متكاملة.", en: "A branch of the Body Masters men's gym chain with full cardio and strength equipment." },
+        rating: 4.2,
+        mapsUrl: "https://www.google.com/maps?q=Body+Masters+AlUla"
+      },
+      {
+        name: { ar: "بودي موشنز العلا", en: "Body Motions AlUla" },
+        tag: { ar: "رجالي ♂", en: "Men ♂" },
+        desc: { ar: "نادٍ رياضي رجالي ضمن سلسلة بودي موشنز بمعدات لياقة حديثة.", en: "A men's gym from the Body Motions chain with modern fitness equipment." },
+        rating: 4.2,
+        mapsUrl: "https://www.google.com/maps?q=Body+Motions+AlUla"
+      },
+    ],
+  },
+];
+
+/* ============================ أيقونات ============================ */
+const Ico = {
+  back: <path d="M9 6l6 6-6 6" />,
+  pin: <><path d="M12 21s-7-6.4-7-11a7 7 0 0114 0c0 4.6-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></>,
+  fork: <><path d="M6 3v7a2 2 0 002 2v9M6 3v4M9 3v4" /><path d="M17 3c-1.7 0-3 2-3 5s1.3 4 3 4v9" /></>,
+  spark: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18" /></>,
+  link: <><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1" /><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1" /></>,
+  chevLeft: <path d="M15 6l-6 6 6 6" />,
+  chevRight: <path d="M9 6l6 6-6 6" />,
+  bed: <><path d="M3 19v-7a2 2 0 012-2h14a2 2 0 012 2v7" /><path d="M3 19v2M21 19v2" /><path d="M3 13V7a2 2 0 012-2h4a2 2 0 012 2v3" /><path d="M13 10h6a2 2 0 012 2v1" /></>,
+  dumbbell: <><path d="M6.5 6.5l11 11" /><rect x="2.5" y="2.5" width="6" height="6" rx="1.5" transform="rotate(-45 5.5 5.5)" /><rect x="15.5" y="15.5" width="6" height="6" rx="1.5" transform="rotate(-45 18.5 18.5)" /></>,
+  mosque: <><path d="M4 21V12l8-6 8 6v9" /><path d="M9 21v-6a3 3 0 016 0v6" /><path d="M12 6V3M10 3h4" /><path d="M4 21h16" /></>,
+};
+const Svg = ({ d, size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+);
+
+/* ============================ زر اللغة ============================ */
+function LangToggle({ lang, setLang }) {
+  return (
+    <button className="lang" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
+      <Svg d={Ico.globe} size={16} />{lang === "ar" ? "EN" : "ع"}
+    </button>
+  );
+}
+
+/* ============================ الرئيسية ============================ */
+function Home({ onPick, lang, setLang }) {
+  const t = UI[lang];
+  return (
+    <div className="home">
+      <div className="topbar"><LangToggle lang={lang} setLang={setLang} /></div>
+      <header className="home-head">
+        <div className="brand"><Svg d={Ico.spark} size={22} /><span>{t.brand}</span></div>
+        <h1>{t.ht1} <em>{t.htEm}</em> {t.ht2}</h1>
+        <p>{t.subtitle}</p>
+      </header>
+      <div className="city-grid">
+        {CITIES.map((c, i) => (
+          <button key={c.id} className="city-card" style={{ animationDelay: `${i * 60}ms`,
+            "--h1": c.theme.hero1, "--h2": c.theme.hero2, "--acc": c.theme.accentSoft }}
+            onClick={() => onPick(c.id)}>
+            <div className="city-card-glow" />
+            <span className="city-card-tag">{c.tagline[lang]}</span>
+            <span className="city-card-name">{c.name[lang]}</span>
+            <span className="city-card-go">{t.explore} <Svg d={Ico.back} size={16} /></span>
+          </button>
+        ))}
+      </div>
+      <footer className="home-foot">{t.footer}</footer>
+    </div>
+  );
+}
+
+/* ============================ الأماكن ============================ */
+function Places({ city, lang }) {
+  const [stack, setStack] = useState([]); // مسار التنقّل: [مكان رئيسي, معلم فرعي داخله, ...]
+  useEffect(() => { setStack([]); }, [city.id, lang]);
+  const current = stack[stack.length - 1] || null;
+  const parent = stack.length > 1 ? stack[stack.length - 2] : null;
+
+  if (current) {
+    return (
+      <PlaceDetail
+        place={current} parent={parent} city={city} lang={lang}
+        onBack={() => setStack((s) => s.slice(0, -1))}
+        onOpenHighlight={(h) => setStack((s) => [...s, h])}
+      />
+    );
+  }
+  return (
+    <div className="grid2">
+      {city.places.map((p) => (
+        <button key={p.name.en} type="button" className="tile" onClick={() => setStack([p])}>
+          <div className="tile-top"><span className="chip">{p.tag[lang]}</span><span className="tile-ic"><Svg d={Ico.pin} /></span></div>
+          <h3>{p.name[lang]}</h3><p>{p.desc[lang]}</p>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* صفحة تفاصيل المكان (معرض صور + نبذة + معلومات + معالم داخله) */
+function PlaceDetail({ place, parent, city, lang, onBack, onOpenHighlight }) {
+  const t = UI[lang];
+  const images = [place.image, ...(place.gallery || [])].filter(Boolean);
+  const [activeImg, setActiveImg] = useState(0);
+  useEffect(() => { setActiveImg(0); }, [place]);
+
+  const next = () => setActiveImg((i) => (i + 1) % images.length);
+  const prev = () => setActiveImg((i) => (i - 1 + images.length) % images.length);
+
+  // تمرير تلقائي للصور، يعيد ضبط المؤقّت عند أي تنقّل يدوي (أسهم أو صورة مصغّرة)
+  useEffect(() => {
+    if (images.length < 2) return;
+    const id = setInterval(next, 4500);
+    return () => clearInterval(id);
+  }, [activeImg, images.length]);
+
+  return (
+    <div className="place-detail">
+      <button className="back place-back" onClick={onBack}>
+        <Svg d={Ico.back} size={18} /> {parent ? parent.name[lang] : t.tPlaces}
+      </button>
+
+      <div className="place-head">
+        {parent && (
+          <span className="place-crumb">
+            {lang === "ar" ? `ضمن ${parent.name.ar}` : `Inside ${parent.name.en}`}
+          </span>
+        )}
+        <h1>{place.name[lang]}</h1>
+        <p className="place-sub">{place.desc[lang]}</p>
+      </div>
+
+      <div className="place-gallery">
+        <div className="place-hero" style={images[activeImg] ? { backgroundImage: `url("${images[activeImg]}")` } : undefined}>
+          {!images[activeImg] && <Svg d={Ico.pin} size={44} />}
+          {images.length > 1 && (
+            <>
+              <button type="button" className="hero-nav prev" onClick={prev} aria-label={lang === "ar" ? "الصورة السابقة" : "Previous photo"}>
+                <Svg d={Ico.chevLeft} size={22} />
+              </button>
+              <button type="button" className="hero-nav next" onClick={next} aria-label={lang === "ar" ? "الصورة التالية" : "Next photo"}>
+                <Svg d={Ico.chevRight} size={22} />
+              </button>
+            </>
+          )}
+        </div>
+        {images.length > 1 && (
+          <div className="place-thumbs">
+            {images.map((src, i) => (
+              <button key={i} type="button" className={i === activeImg ? "thumb on" : "thumb"}
+                style={{ backgroundImage: `url("${src}")` }} onClick={() => setActiveImg(i)}
+                aria-label={lang === "ar" ? `صورة ${i + 1}` : `Photo ${i + 1}`} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="place-body">
+        <div className="place-main">
+          <h2>{lang === "ar" ? `نبذة عن ${place.name.ar}` : `About ${place.name.en}`}</h2>
+          <p>{(place.info && place.info[lang]) || place.desc[lang]}</p>
+
+          {place.highlights && place.highlights.length > 0 && (
+            <div className="place-highlights">
+              <h2>{lang === "ar" ? `أبرز المعالم داخل ${place.name.ar}` : `Highlights inside ${place.name.en}`}</h2>
+              <div className="grid2">
+                {place.highlights.map((h) => (
+                  <button key={h.name.en} type="button" className="tile" onClick={() => onOpenHighlight(h)}>
+                    <div className="tile-top"><span className="chip">{h.tag[lang]}</span><span className="tile-ic"><Svg d={Ico.pin} /></span></div>
+                    <h3>{h.name[lang]}</h3><p>{h.desc[lang]}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        <aside className="place-side">
+          <h3>{lang === "ar" ? "المعلومات" : "Info"}</h3>
+          <div className="side-row"><Svg d={Ico.pin} size={16} /><span>{city.name[lang]}</span></div>
+          <div className="side-row"><span className="chip">{place.tag[lang]}</span></div>
+          {place.hours && <div className="side-row"><span>{place.hours[lang]}</span></div>}
+          {place.suitable && place.suitable.length > 0 && (
+            <div className="side-suit">
+              <span className="side-label">{lang === "ar" ? "مناسب لـ" : "Suitable for"}</span>
+              <div className="pills">
+                {place.suitable.map((s, i) => (<span key={i} className="pill on">{s[lang]}</span>))}
+              </div>
+            </div>
+          )}
+          {place.mapsUrl && (
+            <a className="side-link" href={place.mapsUrl} target="_blank" rel="noreferrer">
+              <Svg d={Ico.link} size={16} /> {t.openMaps}
+            </a>
+          )}
+          {place.bookingUrl && (
+            <a className="side-book" href={place.bookingUrl} target="_blank" rel="noreferrer">
+              <Svg d={Ico.spark} size={16} /> {(place.bookingLabel && place.bookingLabel[lang]) || t.bookNow}
+            </a>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/* ============================ كارت عنصر الملمس (فنادق / مطاعم / أندية) ============================ */
+function ItemCard({ item, lang, icon, openMapsText }) {
+  return (
+    <article key={item.name.en} className="tile tile-item">
+      {item.image && (
+        <img className="tile-thumb" src={item.image} alt={item.name[lang]} loading="lazy" />
+      )}
+      <div className="tile-content">
+        <div className="tile-top">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {icon && <span className="tile-ic"><Svg d={icon} /></span>}
+            {item.tag && <span className="chip">{item.tag[lang]}</span>}
+          </div>
+          {item.rating && (
+            <span className="rating-badge">
+              ⭐ {item.rating} <small style={{ opacity: 0.8, fontSize: '11px' }}>/ 5</small>
+            </span>
+          )}
+        </div>
+        <h3>{item.name[lang]}</h3>
+        <p>{item.desc[lang]}</p>
+        {item.mapsUrl && (
+          <a className="maps-btn" href={item.mapsUrl} target="_blank" rel="noreferrer">
+            <Svg d={Ico.link} size={15} /> {openMapsText}
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/* ============================ المطاعم ============================ */
+function Food({ city, lang }) {
+  const t = UI[lang];
+  const groups = [["local", t.local], ["intl", t.intl]];
+  return (
+    <div>
+      {groups.map(([k, label]) => (
+        <div key={k} className="food-group">
+          <h4 className="food-label"><Svg d={Ico.fork} size={18} /> {label}</h4>
+          <div className="grid2">
+            {city.food.filter((f) => f.kind === k).map((f) => (
+              <ItemCard key={f.name.en} item={f} lang={lang} icon={Ico.fork} openMapsText={t.openMaps} />
+            ))}
+          </div>
+        </div>
+      ))}
+      <p className="note">{t.note}</p>
+    </div>
+  );
+}
+
+/* ============================ فنادق / أندية رياضية ============================ */
+function SimpleList({ items, lang, icon }) {
+  const t = UI[lang];
+  if (!items || items.length === 0) return <p className="note">{t.noData}</p>;
+  return (
+    <div className="grid2">
+      {items.map((it) => (
+        <ItemCard key={it.name.en} item={it} lang={lang} icon={icon} openMapsText={t.openMaps} />
+      ))}
+    </div>
+  );
+}
+
+function CityView({ city, onBack, lang, setLang }) {
+  const t = UI[lang];
+  const [tab, setTab] = useState("places");
+  const tabs = [
+    { id: "places", label: t.tPlaces, ic: Ico.pin },
+    ...(city.mosques && city.mosques.length > 0 ? [{ id: "mosques", label: t.tMosques, ic: Ico.mosque }] : []),
+    { id: "food", label: t.tFood, ic: Ico.fork },
+    { id: "hotels", label: t.tHotels, ic: Ico.bed },
+    { id: "gyms", label: t.tGyms, ic: Ico.dumbbell },
+  ];
+  return (
+    <div className="city">
+      <div className="hero" style={{ background: `linear-gradient(135deg, ${city.theme.hero1}, ${city.theme.hero2})` }}>
+        <div className="hero-bar">
+          <button className="back" onClick={onBack}><Svg d={Ico.back} size={18} /> {t.allCities}</button>
+          <LangToggle lang={lang} setLang={setLang} />
+        </div>
+        <div className="hero-in">
+          <span className="hero-tag">{city.tagline[lang]}</span>
+          <h1>{city.name[lang]}</h1>
+          <p>{city.intro[lang]}</p>
+        </div>
+      </div>
+      <nav className="tabs">
+        {tabs.map((tb) => (
+          <button key={tb.id} className={tab === tb.id ? "tab on" : "tab"} onClick={() => setTab(tb.id)}>
+            <Svg d={tb.ic} size={18} /><span>{tb.label}</span>
+          </button>
+        ))}
+      </nav>
+      <main className="content" key={tab + lang}>
+        {tab === "places" && <Places city={city} lang={lang} />}
+        {tab === "food" && <Food city={city} lang={lang} />}
+        {tab === "hotels" && <SimpleList items={city.hotels} lang={lang} icon={Ico.bed} />}
+        {tab === "gyms" && <SimpleList items={city.gyms} lang={lang} icon={Ico.dumbbell} />}
+        {tab === "mosques" && <SimpleList items={city.mosques} lang={lang} icon={Ico.mosque} />}
+      </main>
+    </div>
+  );
+}
+
+/* ============================ الجذر ============================ */
+function App() {
+  const [lang, setLang] = useState("ar");
+  const [cityId, setCityId] = useState(null);
+  const city = CITIES.find((c) => c.id === cityId);
+  const th = city ? city.theme : { bg: "#141416", surface: "#1c1c1f", surface2: "#26262b", text: "#f4f1ea", muted: "#9a978f", accent: "#c98b5a", accentSoft: "#e7896b", line: "#2c2c31" };
+  const vars = { "--bg": th.bg, "--surface": th.surface, "--surface2": th.surface2, "--text": th.text, "--muted": th.muted, "--accent": th.accent, "--accent-soft": th.accentSoft, "--line": th.line };
+
+  return (
+    <div dir={lang === "ar" ? "rtl" : "ltr"} className="app" style={vars}>
+      <style>{CSS}</style>
+      {city
+        ? <CityView city={city} onBack={() => setCityId(null)} lang={lang} setLang={setLang} />
+        : <Home onPick={setCityId} lang={lang} setLang={setLang} />}
+    </div>
+  );
+}
+
+/* ============================ التنسيقات ============================ */
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+* { box-sizing: border-box; margin: 0; }
+.app { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; background: var(--bg); color: var(--text);
+  min-height: 100vh; transition: background .5s ease, color .5s ease; -webkit-font-smoothing: antialiased; }
+h1,h2,h3,h4 { font-family: 'Reem Kufi', sans-serif; font-weight: 600; line-height: 1.25; }
+.app button { font-family: inherit; cursor: pointer; }
+a { color: inherit; }
+
+.lang { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); color: var(--text);
+  border: 1px solid var(--line); padding: 8px 13px; border-radius: 100px; font-size: 13px; font-weight: 600; transition: all .2s; }
+.lang:hover { border-color: var(--accent); color: var(--accent); }
+
+/* الرئيسية */
+.home { max-width: 1080px; margin: 0 auto; padding: 22px 24px 40px; }
+.topbar { display: flex; justify-content: flex-end; }
+.home .lang { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: #f4f1ea; }
+.home .lang:hover { border-color: var(--accent-soft); color: var(--accent-soft); }
+.home-head { text-align: center; max-width: 660px; margin: 34px auto 44px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-soft); font-weight: 600; font-size: 15px; margin-bottom: 24px; }
+.home-head h1 { font-size: clamp(34px, 6vw, 56px); font-weight: 700; letter-spacing: -.5px; }
+.home-head h1 em { font-style: normal; color: var(--accent-soft); }
+.home-head p { color: var(--muted); font-size: 16px; line-height: 1.85; margin-top: 18px; }
+.city-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 900px){ .city-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px){ .city-grid { grid-template-columns: 1fr; } }
+.city-card { position: relative; overflow: hidden; border: none; border-radius: 20px; padding: 26px 22px;
+  min-height: 180px; text-align: start; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
+  color: #fff; background: linear-gradient(150deg, var(--h1), var(--h2));
+  animation: rise .6s cubic-bezier(.2,.7,.2,1) backwards; transition: transform .35s, box-shadow .35s; }
+.city-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px -20px var(--h1); }
+.city-card-glow { position: absolute; top: -45%; inset-inline-start: -20%; width: 220px; height: 220px; border-radius: 50%;
+  background: var(--acc); opacity: .35; filter: blur(48px); }
+.city-card-tag { position: relative; font-size: 12.5px; opacity: .85; }
+.city-card-name { position: relative; font-family: 'Reem Kufi'; font-weight: 700; font-size: 28px; }
+.city-card-go { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; margin-top: 5px; opacity: .9; }
+.home-foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 44px; opacity: .7; }
+
+/* الوجهة */
+.city { max-width: 1000px; margin: 0 auto; padding-bottom: 60px; animation: fade .5s ease; }
+.hero { border-radius: 0 0 30px 30px; padding: 20px 26px 42px; color: #fff; }
+.hero-bar { display: flex; justify-content: space-between; align-items: center; }
+.hero .lang { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.22); color: #fff; }
+.back { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.16); border: none; color: #fff;
+  padding: 9px 15px; border-radius: 100px; font-size: 14px; font-weight: 500; backdrop-filter: blur(6px); transition: background .25s; }
+.back:hover { background: rgba(255,255,255,.28); }
+.hero-in { margin-top: 26px; }
+.hero-tag { font-size: 14px; opacity: .9; font-weight: 500; }
+.hero-in h1 { font-size: clamp(38px, 7vw, 58px); font-weight: 700; margin: 6px 0 10px; }
+.hero-in p { max-width: 580px; line-height: 1.8; opacity: .95; font-size: 16px; }
+
+.tabs { display: flex; gap: 6px; padding: 14px 20px; position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { position: relative; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border: 1px solid transparent;
+  background: transparent; color: var(--muted); padding: 10px 16px; border-radius: 100px; font-size: 14px; font-weight: 500; transition: all .25s; }
+.tab:hover { color: var(--text); background: var(--surface2); }
+.tab.on { background: var(--accent); color: #fff; }
+.content { padding: 26px 22px; animation: fade .35s ease; }
+
+/* بلاطات */
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+@media (max-width: 620px){ .grid2 { grid-template-columns: 1fr; } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; transition: transform .3s, box-shadow .3s;
+  width: 100%; text-align: start; cursor: pointer; }
+.tile:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px var(--accent); }
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tile-item { display: flex; gap: 16px; align-items: flex-start; padding: 18px; }
+@media (max-width: 480px){ .tile-item { flex-direction: column; } .tile-thumb { width: 100% !important; height: 160px !important; } }
+.tile-thumb { width: 100px; height: 100px; border-radius: 14px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--line); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.tile-content { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rating-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(245, 158, 11, 0.12); color: #d97706; font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 100px; border: 1px solid rgba(245, 158, 11, 0.3); }
+.maps-btn { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; background: var(--surface2); padding: 7px 14px; border-radius: 100px; width: fit-content; transition: all .2s; border: 1px solid var(--line); }
+.maps-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tile-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.tile-ic { color: var(--accent); }
+.chip { background: var(--surface2); color: var(--accent); font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 100px; }
+.tile h3 { font-size: 17.5px; margin-bottom: 4px; }
+.tile p { color: var(--muted); font-size: 14px; line-height: 1.65; }
+.food-group { margin-bottom: 26px; }
+.food-label { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 17px; margin-bottom: 13px; }
+.note { color: var(--muted); font-size: 13px; margin-top: 18px; text-align: center; line-height: 1.7; }
+.note.err { color: #c0392b; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { border: 1px solid var(--line); background: var(--surface2); color: var(--muted); padding: 8px 14px; border-radius: 100px; font-size: 13.5px; font-weight: 500; transition: all .2s; }
+.pill:hover { border-color: var(--accent); color: var(--text); }
+.pill.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* صفحة تفاصيل المكان */
+.place-detail { animation: fade .35s ease; }
+.place-back { margin-bottom: 20px; background: var(--surface2); color: var(--text); }
+.place-back:hover { background: var(--accent); color: #fff; }
+.place-crumb { display: block; color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.place-head h1 { font-size: clamp(28px, 5vw, 40px); margin-bottom: 8px; }
+.place-sub { color: var(--muted); font-size: 15px; line-height: 1.8; max-width: 640px; }
+.place-highlights { margin-top: 30px; }
+.place-highlights h2 { margin-bottom: 12px; }
+.place-gallery { margin-top: 22px; }
+.place-hero { position: relative; height: min(62vh, 560px); min-height: 320px; border-radius: 22px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  background-size: cover; background-position: center; display: grid; place-items: center; color: #fff; opacity: .95;
+  transition: background-image .25s ease; }
+.hero-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(10,10,12,.4); backdrop-filter: blur(3px); color: #fff; border: none; display: grid; place-items: center;
+  transition: background .2s, transform .2s; z-index: 2; }
+.hero-nav:hover { background: rgba(10,10,12,.65); transform: translateY(-50%) scale(1.06); }
+.hero-nav.prev { left: 14px; }
+.hero-nav.next { right: 14px; }
+.place-thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
+.place-thumbs .thumb { flex: 0 0 108px; height: 76px; border-radius: 12px; border: 2px solid transparent;
+  background-size: cover; background-position: center; opacity: .6; transition: all .2s; }
+.place-thumbs .thumb:hover { opacity: .85; }
+.place-thumbs .thumb.on { opacity: 1; border-color: var(--accent); }
+.place-body { display: grid; grid-template-columns: 1fr 260px; gap: 26px; margin-top: 30px; align-items: start; }
+@media (max-width: 720px){ .place-body { grid-template-columns: 1fr; } }
+.place-main h2 { font-size: 19px; margin-bottom: 12px; }
+.place-main p { color: var(--muted); font-size: 15px; line-height: 1.9; }
+.place-side { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+  display: flex; flex-direction: column; gap: 12px; }
+.place-side h3 { font-size: 15px; }
+.side-row { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+.side-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.side-suit .pills { gap: 6px; }
+.side-suit .pill.on { font-size: 12px; padding: 6px 11px; cursor: default; }
+.side-link { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: 14px; font-weight: 600;
+  text-decoration: none; padding-top: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
+.side-link:hover { text-decoration: underline; }
+.side-book { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: #fff;
+  text-decoration: none; padding: 12px; border-radius: 12px; font-size: 14.5px; font-weight: 600; transition: filter .2s; }
+.side-book:hover { filter: brightness(1.08); }
+
+/* مشترك */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce){ * { animation: none !important; transition: none !important; } }
+`;
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
