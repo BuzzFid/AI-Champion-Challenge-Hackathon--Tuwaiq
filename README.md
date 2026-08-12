@@ -23,7 +23,7 @@ This is a single HTML file — no install, no build:
 ## Project structure
 
 ```
-saudi-tourism.html   — the entire app: markup, styles, and React component (JSX, in-browser Babel)
+saudi-tourism.html   — the entire app: markup, styles, and React component Babel)
 photos/               — photos for each destination, one subfolder per place
   JEDDAH/
   RIYADH/
