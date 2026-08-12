@@ -35,3 +35,6 @@ photos/               — photos for each destination, one subfolder per place
   ALULA/
 ```
 
+<img width="2582" height="1662" alt="Image" src="https://github.com/user-attachments/assets/6f99a362-38fe-40bf-87f5-a6b9078d5944" />
+
+<img width="2862" height="1768" alt="Image" src="https://github.com/user-attachments/assets/ccfa3101-a92e-4d0b-b427-42435a087323" />
